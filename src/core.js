@@ -14,7 +14,7 @@ const faName = f => { const c = commonOf(f); return c ? lg(c[2]) : systematicNam
 
 const MODULES = [];
 const registerModule = m => MODULES.push(m);
-const TAB_TITLES = [['fatty', 'Fatty acids', 'Yağ asitleri'], ['tag', 'Triglycerides', 'Trigliseritler'], ['assembly', 'Self-assembly', 'Kendiliğinden düzenlenme'], ['membrane', 'Membranes', 'Membranlar']];
+const TAB_TITLES = [['fatty', 'Fatty acids', 'Yağ asitleri'], ['tag', 'Triglycerides', 'Trigliseritler'], ['assembly', 'Self-assembly', 'Kendiliğinden düzenlenme']];
 let activeTab = 'fatty';
 function showTab(id) {
   activeTab = id;
@@ -28,8 +28,8 @@ function renderShell() {
   $('#version').textContent = tt('Version', 'Sürüm') + ' 1.0';
   $('#heroTitle').textContent = tt('Lipid Simulation Lab', 'Lipit Simülasyon Laboratuvarı');
   $('#heroLead').textContent = tt(
-    'Build fatty acids bond by bond, assemble triglycerides and saponify them, watch amphiphiles organize into micelles and bilayers, and melt a membrane.',
-    'Yağ asitlerini bağ bağ kurun, trigliserit oluşturup sabunlaştırın, amfifillerin misel ve çift tabakaya dizilişini izleyin ve bir membranı eritin.');
+    'Build fatty acids bond by bond, assemble triglycerides and saponify them, and watch lipids organize into micelles and bilayers in water.',
+    'Yağ asitlerini bağ bağ kurun, trigliserit oluşturup sabunlaştırın ve lipitlerin suda misel ve çift tabakaya dizilişini izleyin.');
   $('#tabs').setAttribute('aria-label', tt('Lab sections', 'Laboratuvar bölümleri'));
   $('#tabs').innerHTML = TAB_TITLES.map(([id, en, tr], i) => `<button type="button" data-tab="${id}" aria-pressed="${id === activeTab}" aria-controls="${id}"><b>${i + 1}</b>${tt(en, tr)}</button>`).join('');
   $$('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));

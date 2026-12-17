@@ -13,21 +13,8 @@
     ['Trilaurin', 'Trilaurin', ['lauric', 'lauric', 'lauric']], ['POS (cocoa butter)', 'POS (kakao yağı)', ['palmitic', 'oleic', 'stearic']],
     ['OLL (seed oils)', 'OLL (tohum yağları)', ['oleic', 'linoleic', 'linoleic']]
   ];
-  const UNKNOWN = ['coconut', 'palmkernel', 'palm', 'arachis', 'soybean'];
-  const st = { sn: ['palmitic', 'oleic', 'stearic'], saponified: false, lab: null };
+  const st = { sn: ['palmitic', 'oleic', 'stearic'], saponified: false };
   const root = () => $('#tag');
-  const mid = r => (r[0] + r[1]) / 2;
-
-  function newLab() {
-    const oil = pick(UNKNOWN), O = OILS[oil];
-    const sv = mid(O.sv) * (1 + (Math.random() - 0.5) * 0.01), iv = mid(O.iv) * (1 + (Math.random() - 0.5) * 0.02);
-    const W1 = +(1.8 + Math.random() * 0.4).toFixed(4), B1 = +(25.0 + (Math.random() - 0.5) * 0.2).toFixed(2);
-    const S1 = +(B1 - sv * W1 / (56.1 * 0.5)).toFixed(2);
-    const W2 = +Math.min(2.0, Math.max(0.15, 20 / iv)).toFixed(4), B2 = +(45.0 + (Math.random() - 0.5) * 0.3).toFixed(2);
-    const S2 = +(B2 - iv * W2 / (12.69 * 0.1)).toFixed(2);
-    st.lab = { oil, W1, B1, S1, W2, B2, S2, sv: (B1 - S1) * 0.5 * 56.1 / W1, iv: (B2 - S2) * 0.1 * 12.69 / W2, step: 0, msg: '', wrong: [] };
-  }
-  newLab();
 
   function tagSVG(keys, saponified) {
     const GX = 46;
@@ -74,25 +61,6 @@
     return `<svg class="mol" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tt('Saponification and iodine values of oils', 'Yağların sabunlaşma ve iyot sayıları')}">${g}</svg>`;
   }
 
-  function labHTML() {
-    const L = st.lab;
-    const f = (x, d = 2) => num(x, d);
-    const stepSV = `<p class="small"><b>${tt('1. Saponification value', '1. Sabunlaşma sayısı')}</b> — ${tt(`${f(L.W1, 4)} g of oil was refluxed with 25.00 mL of 0.5 M ethanolic KOH; the excess KOH was titrated with 0.5000 M HCl.`, `${f(L.W1, 4)} g yağ, 25,00 mL 0,5 M etanollü KOH ile geri soğutucu altında kaynatıldı; artan KOH 0,5000 M HCl ile titre edildi.`)}</p>
-      <div class="kv"><span>${tt('Blank (B)', 'Kör (B)')}</span><b>${f(L.B1)} mL</b></div><div class="kv"><span>${tt('Sample (S)', 'Örnek (S)')}</span><b>${f(L.S1)} mL</b></div>
-      <p class="small">${tt('SV = (B − S) × N × 56.1 / W', 'SS = (B − S) × N × 56,1 / W')}</p>`;
-    const stepIV = `<p class="small"><b>${tt('2. Iodine value (Wijs)', '2. İyot sayısı (Wijs)')}</b> — ${tt(`${f(L.W2, 4)} g of oil reacted with Wijs reagent (ICl); after adding KI, the liberated iodine was titrated with 0.1000 N Na₂S₂O₃.`, `${f(L.W2, 4)} g yağ Wijs reaktifiyle (ICl) tepkimeye girdi; KI eklendikten sonra açığa çıkan iyot 0,1000 N Na₂S₂O₃ ile titre edildi.`)}</p>
-      <div class="kv"><span>${tt('Blank (B)', 'Kör (B)')}</span><b>${f(L.B2)} mL</b></div><div class="kv"><span>${tt('Sample (S)', 'Örnek (S)')}</span><b>${f(L.S2)} mL</b></div>
-      <p class="small">${tt('IV = (B − S) × N × 12.69 / W', 'İS = (B − S) × N × 12,69 / W')}</p>`;
-    let body = stepSV;
-    if (L.step === 0) body += `<div class="toolbar tight"><label class="small">${tt('SV', 'SS')} <input type="number" id="labIn" step="0.1" style="width:110px"></label><button type="button" id="labCheck">${tt('Check', 'Kontrol et')}</button></div>`;
-    else body += `<p class="small ok">${tt('SV', 'SS')} = ${f(L.sv, 1)} mg KOH/g</p>` + stepIV;
-    if (L.step === 1) body += `<div class="toolbar tight"><label class="small">${tt('IV', 'İS')} <input type="number" id="labIn" step="0.1" style="width:110px"></label><button type="button" id="labCheck">${tt('Check', 'Kontrol et')}</button></div>`;
-    if (L.step >= 2) body += `<p class="small ok">${tt('IV', 'İS')} = ${f(L.iv, 1)} g I₂/100 g</p><p class="small"><b>${tt('3. Which oil is it?', '3. Bu hangi yağ?')}</b> ${tt('Compare both values with the ranges in the chart.', 'İki değeri grafikteki aralıklarla karşılaştırın.')}</p>
-      <div class="choices">${Object.keys(OILS).map(k => `<button type="button" data-oil="${k}" class="${L.step === 3 && k === L.oil ? 'right' : L.wrong.includes(k) ? 'wrong' : ''}" ${L.step === 3 || L.wrong.includes(k) ? 'disabled' : ''}>${OILS[k][LANG]}</button>`).join('')}</div>`;
-    body += `<p class="status small" role="status">${L.msg}</p><div class="toolbar tight"><button type="button" id="labNew">${tt('New sample', 'Yeni örnek')}</button></div>`;
-    return body;
-  }
-
   function render() {
     const fas = st.sn.map(fa), T = tag(fas);
     const name = st.sn.map((k, i) => `${i + 1}-${lg(ACYL[k])}`).join('-') + (LANG === 'tr' ? '-gliserol' : '-glycerol');
@@ -123,40 +91,17 @@
         <p class="small">${physical}.</p>
         <details><summary>${tt('How these numbers are calculated', 'Bu sayılar nasıl hesaplanır?')}</summary><p>${tt('Saponification value: mg of KOH needed to saponify 1 g of fat = 3 × 56.1 × 1000 / M. Short chains mean a smaller M and a larger value. Iodine value: g of I₂ added to 100 g of fat = 100 × (number of C=C) × 253.8 / M. More double bonds mean a larger value.', 'Sabunlaşma sayısı: 1 g yağı sabunlaştırmak için gereken mg KOH = 3 × 56,1 × 1000 / M. Kısa zincir daha küçük M ve daha büyük değer demektir. İyot sayısı: 100 g yağa katılan g I₂ = 100 × (C=C sayısı) × 253,8 / M. Daha çok çift bağ daha büyük değer demektir.')}</p></details>
       </aside>
-      <article class="card">
+      <article class="card full">
         <h3>${tt('Your triglyceride among real oils', 'Trigliseridiniz gerçek yağlar arasında')}</h3>
         <p class="small">${tt('Boxes: Codex ranges for crude oils; dark dot: the triglyceride you built.', 'Kutular: ham yağlar için Codex aralıkları; koyu nokta: kurduğunuz trigliserit.')}</p>
-        <div class="mol-wrap">${oilChart({ sv: T.sv, iv: T.iv })}</div>
+        <div class="mol-wrap" style="max-width:720px">${oilChart({ sv: T.sv, iv: T.iv })}</div>
         <p class="small muted">${tt('Data: Codex Standard for Named Vegetable Oils (CXS 210-1999), Table 2.', 'Veri: Codex Adlandırılmış Bitkisel Yağlar Standardı (CXS 210-1999), Tablo 2.')}</p>
       </article>
-      <aside class="card"><h3>${tt('Lab: identify an oil', 'Laboratuvar: bir yağı tanımlayın')}</h3><div id="tgLab">${labHTML()}</div></aside>
     </div>`;
     const R = root();
     $$('[data-sn]', R).forEach(s => s.onchange = () => { st.sn[+s.dataset.sn] = s.value; render(); $(`[data-sn="${s.dataset.sn}"]`, root()).focus(); });
     $$('[data-preset]', R).forEach(b => b.onclick = () => { st.sn = TAG_PRESETS[+b.dataset.preset][2].slice(); render(); });
     $('#tgSap').onclick = () => { st.saponified = !st.saponified; render(); $('#tgSap').focus(); };
-    bindLab();
-  }
-  function bindLab() {
-    const R = root(), L = st.lab;
-    const rerender = () => { $('#tgLab', R).innerHTML = labHTML(); bindLab(); };
-    if ($('#labCheck', R)) $('#labCheck', R).onclick = () => {
-      const v = parseFloat(String($('#labIn', R).value).replace(',', '.')), want = L.step === 0 ? L.sv : L.iv;
-      if (!(v > 0)) { L.msg = tt('Enter a number.', 'Bir sayı girin.'); rerender(); return; }
-      if (Math.abs(v - want) / want <= 0.02) { L.step++; L.msg = `<span class="ok">${tt('Correct.', 'Doğru.')}</span>`; }
-      else L.msg = `<span class="bad">${tt('Not quite.', 'Tam değil.')}</span> ${L.step === 0 ? tt('Use B − S in mL, N = 0.5 and W in grams.', 'B − S’yi mL, N = 0,5 ve W’yi gram olarak kullanın.') : tt('Use B − S in mL, N = 0.1 and W in grams.', 'B − S’yi mL, N = 0,1 ve W’yi gram olarak kullanın.')}`;
-      rerender(); const inp = $('#labIn', R); inp && inp.focus();
-    };
-    $$('[data-oil]', R).forEach(b => b.onclick = () => {
-      const k = b.dataset.oil, O = OILS[k];
-      const fits = L.sv >= O.sv[0] && L.sv <= O.sv[1] && L.iv >= O.iv[0] && L.iv <= O.iv[1];
-      if (fits || k === L.oil) {
-        const others = Object.keys(OILS).filter(o => o !== k && L.sv >= OILS[o].sv[0] && L.sv <= OILS[o].sv[1] && L.iv >= OILS[o].iv[0] && L.iv <= OILS[o].iv[1]);
-        L.oil = k; L.step = 3; L.msg = `<span class="ok">${tt('Correct!', 'Doğru!')}</span> ${tt(`It is ${OILS[k].en.toLowerCase()}: SV ${OILS[k].sv.join('–')}, IV ${OILS[k].iv.join('–')}.`, `Bu ${OILS[k].tr.toLocaleLowerCase('tr')}: SS ${OILS[k].sv.join('–')}, İS ${OILS[k].iv.join('–')}.`)}${others.length ? ' ' + tt(`These two values also fit ${others.map(o => OILS[o].en.toLowerCase()).join(', ')}: a fatty acid analysis (GC) would be needed to decide.`, `Bu iki değer ${others.map(o => OILS[o].tr.toLocaleLowerCase('tr')).join(', ')} için de uygun: ayırt etmek için yağ asidi analizi (GC) gerekir.`) : ''}`; }
-      else { L.wrong.push(k); L.msg = `<span class="bad">${tt('Not this one.', 'Bu değil.')}</span> ${tt('Which of your two values falls outside its range?', 'İki değerinizden hangisi onun aralığının dışında?')}`; }
-      rerender();
-    });
-    $('#labNew', R).onclick = () => { newLab(); rerender(); };
   }
   registerModule({ id: 'tag', render });
 })();

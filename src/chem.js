@@ -95,26 +95,5 @@ function packing({ chains, n, db, a0 }) {
   const shape = P < 1 / 3 ? 'sphere' : P < 0.5 ? 'rod' : P <= 1 ? 'bilayer' : 'inverted';
   return { v, l, P, shape };
 }
-const SDS = { cmc: 8.2, nagg: 62 }; // mM, 25 °C; aggregation number near the CMC
 
-// ---- Membranes: main transition temperatures (°C), Avanti Polar Lipids table (Silvius 1982; NIST LIPIDAT) ----
-const PCS = {
-  DLPC: { tm: -2, chains: '12:0/12:0', sat: true }, DMPC: { tm: 24, chains: '14:0/14:0', sat: true },
-  DPPC: { tm: 41, chains: '16:0/16:0', sat: true }, DSPC: { tm: 55, chains: '18:0/18:0', sat: true },
-  POPC: { tm: -2, chains: '16:0/18:1 Δ9c', sat: false, kinks: 1 }, DOPC: { tm: -17, chains: '18:1 Δ9c/18:1 Δ9c', sat: false, kinks: 2 },
-  DEPC: { tm: 12, chains: '18:1 Δ9t/18:1 Δ9t', sat: false, kinks: 0, trans: true }, DLiPC: { tm: -57, chains: '18:2/18:2', sat: false, kinks: 4 }
-};
-// Illustrative two-state model: fluid fraction is a sigmoid around Tm; cholesterol broadens the transition
-// and lowers its enthalpy until it disappears near 40–50 mol %.
-function membraneState(tm, T, chol) {
-  const w = 0.7 + 0.45 * chol;              // °C, half-width grows with cholesterol
-  const f = 1 / (1 + Math.exp(-(T - tm) / w));
-  const dH = Math.max(0, 1 - chol / 45);
-  const cp = dH * f * (1 - f) / w;          // derivative of f, scaled by enthalpy
-  // order parameter: gel 0.9, fluid 0.3; cholesterol pulls both toward liquid-ordered ~0.7
-  const S0 = 0.9 * (1 - f) + 0.3 * f, pull = Math.min(chol / 40, 1);
-  const S = S0 + (0.7 - S0) * pull * 0.85;
-  return { f, cp, S, w, dH };
-}
-
-if (typeof module !== 'undefined') module.exports = { FA, faKey, COMMON_FA, commonOf, meltingPoint, systematicName, shorthand, omegaClass, faMW, canPlace, cycleBond, tag, OILS, packing, SDS, PCS, membraneState };
+if (typeof module !== 'undefined') module.exports = { FA, faKey, COMMON_FA, commonOf, meltingPoint, systematicName, shorthand, omegaClass, faMW, canPlace, cycleBond, tag, OILS, packing };

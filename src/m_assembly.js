@@ -13,7 +13,7 @@
     bilayer: [['Bilayer / vesicle', 'Çift tabaka / vezikül'], ['Cylinder-shaped molecules pack in flat sheets. A sheet closes on itself into a vesicle so no tail edge meets water.', 'Silindir biçimli moleküller düz tabakalar oluşturur. Tabaka, hiçbir kuyruk kenarı suya değmesin diye kendi üstüne kapanıp vezikül olur.']],
     inverted: [['Inverted phase (HII)', 'Ters faz (HII)'], ['Inverted cones: the small heads gather around thin water channels, tails point outwards.', 'Ters koniler: küçük başlar ince su kanallarının çevresinde toplanır, kuyruklar dışa bakar.']]
   };
-  const st = { mol: { ...PRESETS.dppc }, preset: 'dppc', t: 1, raf: 0, parts: [], target: null, c: 4 };
+  const st = { mol: { ...PRESETS.dppc }, preset: 'dppc', t: 1, raf: 0, parts: [], target: null };
   const root = () => $('#assembly');
 
   // Target positions {x, y, a} (a = direction head→tail, radians) for each aggregate
@@ -66,36 +66,6 @@
     st.cur = cur;
     return `<svg class="mol" viewBox="0 0 540 350" role="img" aria-label="${lg(SHAPES[p.shape][0])}"><rect x="0" y="0" width="540" height="350" fill="#eef7fb"/>${water}${g}</svg>`;
   }
-  function shapeSVG(p) {
-    const wh = Math.sqrt(st.mol.a0) * 5.2, wt = Math.sqrt(p.v / p.l) * 5.2, L = 120;
-    const x = 70, y0 = 40;
-    return `<svg class="mol" viewBox="0 0 140 200" role="img" aria-label="${tt('Effective molecular shape', 'Etkin molekül şekli')}">
-      <polygon points="${x - wh / 2},${y0 + 14} ${x + wh / 2},${y0 + 14} ${x + wt / 2},${y0 + 14 + L} ${x - wt / 2},${y0 + 14 + L}" fill="#f3d9a6" stroke="#a45b24" stroke-width="1.5"/>
-      <ellipse cx="${x}" cy="${y0 + 8}" rx="${wh / 2}" ry="11" fill="#2f6fb0" opacity=".85"/>
-      ${tx(x, y0 + 14 + L + 16, 'P = ' + num(p.P, 2), 'g')}</svg>`;
-  }
-  function pBar(P) {
-    const W = 520, x = v => 10 + (W - 20) * Math.min(v, 1.6) / 1.6;
-    const zones = [[0, 1 / 3, '#2f6fb0', tt('sphere', 'küre')], [1 / 3, 0.5, '#7c3aed', tt('rod', 'çubuk')], [0.5, 1, '#0b7a6b', tt('bilayer', 'çift tabaka')], [1, 1.6, '#a45b24', tt('inverted', 'ters')]];
-    let g = zones.map(([a, b, c, l]) => `<rect x="${x(a)}" y="18" width="${x(b) - x(a)}" height="16" fill="${c}" opacity=".25"/>` + tx((x(a) + x(b)) / 2, 46, l, 'cap', `style="fill:${c}"`)).join('');
-    g += ['0', '⅓', '½', '1'].map((l, i) => tx(x([0, 1 / 3, 0.5, 1][i]), 9, l, 'cap')).join('');
-    g += `<polygon points="${x(P) - 7},12 ${x(P) + 7},12 ${x(P)},24" fill="#172f2d"/><line x1="${x(P)}" x2="${x(P)}" y1="18" y2="34" stroke="#172f2d" stroke-width="2.5"/>`;
-    return `<svg class="mol" viewBox="0 0 ${W} 54" role="img" aria-label="P ${num(P, 2)}">${g}</svg>`;
-  }
-  function cmcSVG() {
-    const W = 520, H = 226, L = 46, B = 40, T = 12, R = 12, max = 30;
-    const xs = c => L + (W - L - R) * c / max, ys = c => T + (H - T - B) * (1 - c / max);
-    let g = '';
-    for (let v = 0; v <= 30; v += 10) g += `<line x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}" class="gl"/>` + tx(L - 8, ys(v), String(v), 'cap', 'style="text-anchor:end"') + tx(xs(v), H - B + 14, String(v), 'cap');
-    g += tx((L + W - R) / 2, H - 4, tt('Total SDS (mM)', 'Toplam SDS (mM)'), 'cap');
-    g += `<polyline points="${xs(0)},${ys(0)} ${xs(SDS.cmc)},${ys(SDS.cmc)} ${xs(max)},${ys(SDS.cmc)}" fill="none" stroke="#2f6fb0" stroke-width="2.5"/>`;
-    g += `<polyline points="${xs(SDS.cmc)},${ys(0)} ${xs(max)},${ys(max - SDS.cmc)}" fill="none" stroke="#0b7a6b" stroke-width="2.5" stroke-dasharray="6 4"/>`;
-    g += `<line x1="${xs(SDS.cmc)}" x2="${xs(SDS.cmc)}" y1="${T}" y2="${H - B}" class="gl hot"/>` + tx(xs(SDS.cmc) + 4, T + 10, 'CMC ' + num(SDS.cmc, 1) + ' mM', 'cap', 'style="text-anchor:start;fill:#a45b24"');
-    g += tx(W - R - 4, ys(SDS.cmc) - 10, tt('free molecules', 'serbest moleküller'), 'cap', 'style="text-anchor:end;fill:#2f6fb0"') + tx(W - R - 4, ys(max - SDS.cmc) + 14, tt('in micelles', 'misellerde'), 'cap', 'style="text-anchor:end;fill:#0b7a6b"');
-    g += `<line x1="${xs(st.c)}" x2="${xs(st.c)}" y1="${T}" y2="${H - B}" stroke="#172f2d" stroke-width="2"/>`;
-    return `<svg class="mol" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tt('Free and micellar SDS against total concentration', 'Toplam derişime karşı serbest ve misel içindeki SDS')}">${g}</svg>`;
-  }
-
   function animate(fromScatter = true) {
     cancelAnimationFrame(st.raf);
     const p = packing(st.mol);
@@ -109,67 +79,27 @@
   }
   function paint() { const el = $('#asDraw'); if (el) el.innerHTML = aggSVG(); }
 
-  function infoHTML() {
-    const m = st.mol, p = packing(m), [shapeName, shapeText] = SHAPES[p.shape];
-    return `<p class="small muted">${lg(m.name || ['Custom molecule', 'Özel molekül'])}</p>
-        <p class="big-name">${lg(shapeName)}</p>
-        <div style="display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center"><div class="mol-wrap">${shapeSVG(p)}</div><p class="small" style="margin:0">${lg(shapeText)}</p></div>
-        <div class="mol-wrap" style="margin-top:10px">${pBar(p.P)}</div>
-        ${st.preset === 'dope' ? `<div class="note"><p>${tt('Measured: DOPE forms bilayers only below about 10 °C and switches to the inverted hexagonal phase above it (Avanti table, Th). In cell membranes it lives mixed with PC.', 'Ölçülen: DOPE yalnızca yaklaşık 10 °C’nin altında çift tabaka oluşturur, üstünde ters heksagonal faza geçer (Avanti tablosu, Th). Hücre membranlarında PC ile karışık bulunur.')}</p></div>` : ''}`;
-  }
-  function kvHTML() {
-    const p = packing(st.mol);
-    return `<div class="kv"><span>${tt('Tail volume v', 'Kuyruk hacmi v')}</span><b>${num(p.v, 0)} Å³</b></div>
-        <div class="kv"><span>${tt('Tail length l', 'Kuyruk uzunluğu l')}</span><b>${num(p.l, 1)} Å</b></div>`;
-  }
-  function update() {
-    const R = root(), m = st.mol;
-    $('#asInfo', R).innerHTML = infoHTML(); $('#asKv', R).innerHTML = kvHTML();
-    for (const [id, key] of [['asChains', 'chains'], ['asN', 'n'], ['asDb', 'db'], ['asA0', 'a0']]) { $('#' + id, R).value = m[key]; $('#' + id + 'Out', R).textContent = m[key]; }
-    $$('[data-pre]', R).forEach(b => b.setAttribute('aria-pressed', b.dataset.pre === st.preset));
+  function caption() {
+    const p = packing(st.mol), [name, text] = SHAPES[p.shape];
+    return `<p class="big-name">${lg(name)}</p><p class="small">${lg(text)}</p>`;
   }
   function render() {
-    const m = st.mol;
-    const free = Math.min(st.c, SDS.cmc), mic = Math.max(0, st.c - SDS.cmc);
     root().innerHTML = `
     <div class="grid">
-      <article class="card">
-        <div class="card-head"><div><h2>${tt('Shape decides the structure', 'Yapıyı şekil belirler')}</h2>
-        <p class="small">${tt('In water, the hydrocarbon tails hide from water and the heads stay in contact with it. Which structure forms depends on the shape of the molecule, summarised by the packing parameter P = v / (a₀ · l).', 'Suda hidrokarbon kuyruklar sudan kaçar, başlar suyla temasta kalır. Hangi yapının oluşacağı molekülün şekline bağlıdır; bunu paketlenme parametresi P = v / (a₀ · l) özetler.')}</p></div></div>
-        <div class="toolbar tight" role="group" aria-label="${tt('Molecule', 'Molekül')}">${Object.keys(PRESETS).map(k => `<button type="button" class="mini-btn" data-pre="${k}" aria-pressed="${st.preset === k}">${lg(PRESETS[k].name)}</button>`).join('')}<button type="button" class="mini-btn" data-pre="custom" aria-pressed="${st.preset === 'custom'}">${tt('Custom', 'Özel')}</button></div>
-        <div class="mol-wrap" id="asDraw"></div>
-        <div class="toolbar"><button type="button" class="primary" id="asGo">${tt('Disperse and assemble again', 'Dağıt ve yeniden düzenle')}</button></div>
-        <div class="legend"><span><i style="background:#2f6fb0;border-radius:50%"></i>${tt('polar head', 'polar baş')}</span><span><i style="background:#a45b24;height:3px"></i>${tt('hydrocarbon tail', 'hidrokarbon kuyruk')}</span><span><i style="background:#9fd0ec"></i>${tt('water', 'su')}</span></div>
-      </article>
-      <aside class="card">
-        <div id="asInfo">${infoHTML()}</div>
-        ${sliderRow('asChains', tt('Tails', 'Kuyruk sayısı'), 1, 2, 1, m.chains, m.chains)}
-        ${sliderRow('asN', tt('Carbons per tail', 'Kuyruk başına karbon'), 8, 22, 2, m.n, m.n)}
-        ${sliderRow('asDb', tt('cis double bonds per tail', 'Kuyruk başına cis çift bağ'), 0, 2, 1, m.db, m.db)}
-        ${sliderRow('asA0', tt('Head-group area a₀ (Å²)', 'Baş grubu alanı a₀ (Å²)'), 30, 100, 1, m.a0, m.a0)}
-        <div id="asKv">${kvHTML()}</div>
-        <details><summary>${tt('Model', 'Model')}</summary><p>${tt('P = v/(a₀·l) after Israelachvili, Mitchell and Ninham (1976). Tail volume and length use Tanford’s formulas (v = 27.4 + 26.9·m Å³, l = 1.5 + 1.265·m Å, m = tail carbons). Each cis double bond shortens l by 15 %, and the head-group areas of the presets are approximate values chosen to match the observed structures. Treat P as a guide, not an exact prediction.', 'P = v/(a₀·l), Israelachvili, Mitchell ve Ninham’a (1976) göre. Kuyruk hacmi ve uzunluğu Tanford formülleriyle hesaplanır (v = 27,4 + 26,9·m Å³, l = 1,5 + 1,265·m Å, m = kuyruk karbonları). Her cis çift bağ l’yi %15 kısaltır; hazır moleküllerin baş grubu alanları gözlenen yapılara uyacak şekilde seçilmiş yaklaşık değerlerdir. P’yi kesin tahmin değil, yol gösterici olarak kullanın.')}</p></details>
-      </aside>
       <article class="card full">
-        <h3>${tt('Critical micelle concentration (SDS)', 'Kritik misel derişimi (SDS)')}</h3>
-        <p class="small">${tt('Below the CMC, detergent molecules stay single. Above it, every extra molecule goes into micelles, so the concentration of free molecules stops rising. Detergents dissolve membranes and grease only above their CMC.', 'CMC’nin altında deterjan molekülleri tek başına kalır. Üstünde her ek molekül misellere girer; serbest molekül derişimi artık yükselmez. Deterjanlar membranları ve yağı ancak CMC’nin üstünde çözer.')}</p>
-        <div class="grid even" style="gap:14px;align-items:center">
-          <div class="mol-wrap" id="asCmc">${cmcSVG()}</div>
-          <div>${sliderRow('asC', tt('Total SDS', 'Toplam SDS'), 0, 30, 0.5, st.c, num(st.c, 1) + ' mM')}
-            <div class="metrics"><div class="metric">${tt('Free', 'Serbest')}<strong id="asFree">${num(free, 1)} mM</strong></div><div class="metric">${tt('In micelles', 'Misellerde')}<strong id="asMic">${num(mic, 1)} mM</strong></div><div class="metric">${tt('Micelles', 'Misel')}<strong id="asNm">${num(mic / SDS.nagg * 1000, 0)} µM</strong></div></div>
-            <p class="small">${tt(`SDS in water at 25 °C: CMC ${num(SDS.cmc, 1)} mM; about ${SDS.nagg} molecules per micelle.`, `25 °C’de suda SDS: CMC ${num(SDS.cmc, 1)} mM; misel başına yaklaşık ${SDS.nagg} molekül.`)}</p>
-            <div class="note"><p>${tt('<b>Bile salts</b> are flat steroids with one polar face, not cones. Above their CMC they form small mixed micelles with fatty acids and monoacylglycerols, which carry digested fat to the intestinal wall.', '<b>Safra tuzları</b> koni değil, bir yüzü polar olan yassı steroidlerdir. CMC’lerinin üstünde yağ asitleri ve monoaçilgliserollerle küçük karışık miseller oluştururlar; bunlar sindirilmiş yağı bağırsak duvarına taşır.')}</p></div></div>
+        <div class="card-head"><div><h2>${tt('Shape decides the structure', 'Yapıyı şekil belirler')}</h2>
+        <p class="small">${tt('In water, the hydrocarbon tails hide from water and the polar heads stay in contact with it. Molecules with one tail and a big head gather into small spheres (micelles); molecules with two tails line up in a double layer that closes into a hollow sphere (vesicle).', 'Suda hidrokarbon kuyruklar sudan kaçar, polar başlar suyla temasta kalır. Tek kuyruklu ve büyük başlı moleküller küçük küreler (misel) oluşturur; iki kuyruklu moleküller çift tabaka hâlinde dizilir ve bu tabaka içi boş bir küreye (vezikül) kapanır.')}</p></div></div>
+        <div class="toolbar tight" role="group" aria-label="${tt('Molecule', 'Molekül')}">${Object.keys(PRESETS).map(k => `<button type="button" class="mini-btn" data-pre="${k}" aria-pressed="${st.preset === k}">${lg(PRESETS[k].name)}</button>`).join('')}</div>
+        <div class="grid as-row">
+          <div><div class="mol-wrap" id="asDraw"></div>
+            <div class="toolbar"><button type="button" class="primary" id="asGo">${tt('Disperse and assemble again', 'Dağıt ve yeniden düzenle')}</button></div>
+            <div class="legend"><span><i style="background:#2f6fb0;border-radius:50%"></i>${tt('polar head', 'polar baş')}</span><span><i style="background:#a45b24;height:3px"></i>${tt('hydrocarbon tail', 'hidrokarbon kuyruk')}</span><span><i style="background:#9fd0ec"></i>${tt('water', 'su')}</span></div></div>
+          <div id="asCap">${caption()}</div>
         </div>
       </article>
     </div>`;
     const R = root();
-    $$('[data-pre]', R).forEach(b => b.onclick = () => { const k = b.dataset.pre; st.preset = k; if (k !== 'custom') st.mol = { ...PRESETS[k] }; else st.mol = { ...st.mol, name: null }; update(); animate(false); });
-    const bind = (id, key) => { const el = $('#' + id, R); el.oninput = () => { st.mol = { ...st.mol, [key]: +el.value, name: null }; st.preset = 'custom'; update(); animate(false); }; };
-    bind('asChains', 'chains'); bind('asN', 'n'); bind('asDb', 'db'); bind('asA0', 'a0');
-    $('#asC', R).oninput = e => {
-      st.c = +e.target.value; const fr = Math.min(st.c, SDS.cmc), mi = Math.max(0, st.c - SDS.cmc);
-      $('#asCOut', R).textContent = num(st.c, 1) + ' mM'; $('#asFree', R).textContent = num(fr, 1) + ' mM'; $('#asMic', R).textContent = num(mi, 1) + ' mM'; $('#asNm', R).textContent = num(mi / SDS.nagg * 1000, 0) + ' µM'; $('#asCmc', R).innerHTML = cmcSVG();
-    };
+    $$('[data-pre]', R).forEach(b => b.onclick = () => { st.preset = b.dataset.pre; st.mol = { ...PRESETS[st.preset] }; $$('[data-pre]', R).forEach(x => x.setAttribute('aria-pressed', x === b)); $('#asCap', R).innerHTML = caption(); animate(false); });
     $('#asGo', R).onclick = () => animate();
     if (!st.target) animate(); else paint();
   }
