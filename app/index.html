@@ -1,0 +1,1014 @@
+<!doctype html>
+<!--
+Lipid Simulation Lab 1.0 — Desk & Bench
+https://github.com/ugurlab/lipid-simulation-lab
+
+MIT License
+
+Copyright (c) 2026 Ugur Comlekcioglu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lipid Simulation Lab · Desk &amp; Bench</title>
+<style>
+:root{font:16px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;color:#172f2d;background:#f3f4ed;--green:#006d61;--green-2:#0b7a6b;--muted:#4d615c;--line:#dce4da;--soft:#edf4ee;--amber:#a45b24;--oxy:#b42318;--nit:#1d4ed8;--ink:#172f2d}
+*{box-sizing:border-box}body{margin:0}
+header,main,footer{max-width:1180px;margin:auto;padding:0 28px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px;border-bottom:1px solid var(--line)}
+.app-id{display:flex;flex-direction:column;line-height:1.25}.db-link{font-size:.8rem;color:var(--muted);text-decoration:none}.db-link:hover{text-decoration:underline}
+header strong{font-size:1.05rem}.head-right{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:.9rem}
+.lang{display:inline-flex;border:1px solid #bdcec4;border-radius:9px;overflow:hidden}.lang button{border:0;border-radius:0;padding:6px 11px;font-size:.85rem}
+.hero{padding:34px 0 18px}h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+h1{font-size:clamp(2.3rem,6.4vw,4.4rem);letter-spacing:-.045em}h2{font-size:1.5rem}h3{font-size:1.15rem}
+p{margin:.6rem 0;color:var(--muted)}.lead{font-size:1.08rem;max-width:68ch}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+button{font:inherit;font-weight:600;border:1px solid #bdcec4;border-radius:9px;background:#fff;color:inherit;padding:8px 13px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--green)}
+button[aria-pressed=true],button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #cc772f;outline-offset:3px}
+.tabs button{display:flex;align-items:center;gap:8px}.tabs b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--green);font-size:.78rem}
+.tabs button[aria-pressed=true] b{background:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px;align-items:start}
+.grid.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{border:1px solid var(--line);background:#fff;border-radius:16px;padding:22px;min-width:0}
+.card.full{grid-column:1/-1}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.toolbar.tight{margin:6px 0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #bdcec4;border-radius:9px;overflow:hidden}.seg button{border:0;border-radius:0;border-right:1px solid #dbe5df}.seg button:last-child{border-right:0}
+.label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin:14px 0 6px;letter-spacing:.01em}
+.small{font-size:.86rem}.muted{color:var(--muted)}
+.big-name{font-family:Georgia,serif;font-size:2rem;line-height:1.1;margin:.2rem 0 .4rem;color:var(--ink)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0;font-size:.92rem}.facts dt{color:var(--muted)}.facts dd{margin:0;font-weight:600}
+.note{background:var(--soft);border-radius:10px;padding:11px 14px;margin-top:14px}.note p{margin:.2rem 0}
+.prompt{background:#faf5e9;border-radius:10px;padding:11px 14px;margin-top:14px}.prompt p{margin:.2rem 0;color:#5b4a2c}
+.ok{color:var(--green);font-weight:700}.bad{color:#b0461b;font-weight:700}
+.status{min-height:1.6em;margin:10px 0 0}
+details{margin-top:14px;color:var(--muted)}summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.mol-wrap{background:#fbfcf8;border:1px solid #e4ebe2;border-radius:12px;padding:6px}
+svg.mol{width:100%;height:auto;display:block;max-height:420px}
+svg .b{stroke:#1b2a2f;stroke-width:2;stroke-linecap:round;fill:none}
+svg .b.front{stroke-width:5.5}svg .b.thin{stroke-width:1.4;stroke:#7d8c8f}
+svg .b.new{stroke:var(--green-2);stroke-width:5.5}svg .b.ax{stroke:#c2410c;stroke-width:2.6}
+svg .b.link{stroke:#7c3aed;stroke-width:2.6}svg .b.dash{stroke-dasharray:5 5}
+svg .arrow{stroke:var(--green-2);stroke-width:2.2;fill:none;stroke-dasharray:6 5}
+svg text{font:600 15px "Segoe UI",system-ui,sans-serif;dominant-baseline:central;text-anchor:middle;fill:#1b2a2f}
+svg text.o{fill:var(--oxy)}svg text.n{fill:var(--nit)}svg text.h{fill:#6b7b7e;font-weight:500}svg text.small{font-size:13px}
+svg text.num{font:500 11px system-ui,sans-serif;fill:#87969a}svg text.cnum{font:700 11px system-ui,sans-serif;fill:var(--green-2)}
+svg text.axl{fill:#c2410c}svg text.hlg{fill:var(--green-2);text-decoration:underline}
+svg text.link-o{fill:#7c3aed}svg text.cap{font:600 13px system-ui,sans-serif;fill:var(--muted)}
+svg .bg{fill:#fbfcf8}svg .hl{fill:#d8efe8}svg .chg{fill:#fde7c8}
+svg .hit{fill:transparent;cursor:pointer}svg .hit:hover{fill:rgba(0,109,97,.07)}svg .hit:focus{outline:none;fill:rgba(204,119,47,.15)}
+svg .mini .mb{stroke:#51666a;stroke-width:1.8;stroke-linecap:round}svg .mini .mb.o{stroke:var(--oxy)}svg .mini .mdot{fill:var(--oxy)}
+svg .mini.on .mb{stroke:var(--green);stroke-width:2.6}
+svg .node{cursor:pointer}svg .node rect{fill:#fff;stroke:#dbe5df}svg .node:hover rect{stroke:var(--green)}svg .node.on rect{fill:#e3f3ee;stroke:var(--green);stroke-width:2}
+svg .node.mirror rect{stroke:var(--amber);stroke-dasharray:4 3;stroke-width:2}
+svg .node text{font-size:12.5px}svg .edge{stroke:#c9d5cf;stroke-width:1.6;fill:none}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.steps button{padding:5px 10px;font-size:.85rem}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.84rem;color:var(--muted);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.quiz-q{font-weight:600;color:var(--ink);margin:.3rem 0 .4rem}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.choices button.right{background:#e0f2ec;border-color:var(--green);color:var(--green)}.choices button.wrong{background:#fbeee6;border-color:#d08a5b;color:#8d3b12}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{font-size:.82rem;padding:4px 10px;border-radius:999px;border:1px solid #cfdcd5;background:#fff;color:var(--muted)}.chip.done{background:#e0f2ec;border-color:var(--green);color:var(--green);font-weight:700}
+.bar{display:flex;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--line);font-size:.78rem;font-weight:700;color:#fff}.bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transition:width .25s}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.metric{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:.8rem;color:var(--muted)}.metric strong{display:block;font-size:1.15rem;color:#193d36;font-variant-numeric:tabular-nums}
+input[type=number],select{font:inherit;padding:6px 9px;border:1px solid #bdcec4;border-radius:8px;background:#fff;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--green)}
+table.nb{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px}table.nb th,table.nb td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}table.nb th{color:var(--muted);font-weight:600}
+.rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.reagent{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:9px 11px}.reagent span{font-size:.76rem;font-weight:500;color:var(--muted)}.reagent[aria-pressed=true] span{color:#e6f3ef}
+.prod{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.prod div{background:var(--soft);border-radius:9px;padding:6px 10px;font-size:.82rem;color:var(--muted)}.prod b{color:var(--ink);font-size:1rem;margin-right:4px}
+footer.made-by{margin-top:30px;border-top:1px solid var(--line);text-align:center;font-size:.85rem;color:var(--muted);padding-block:22px}footer.made-by a{color:inherit}
+[hidden]{display:none!important}
+.fade-in{animation:fade .35s ease}@keyframes fade{from{opacity:.2}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fade-in{animation:none}.bar span{transition:none}}
+@media(max-width:860px){.grid,.grid.even{grid-template-columns:1fr}}
+@media(max-width:600px){header,main,footer{padding-inline:14px}.card{padding:15px}.metrics{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}.big-name{font-size:1.6rem}}
+svg .b.dbl.cis{stroke:#0b7a6b}svg .b.dbl.trans{stroke:#a45b24}svg .b.hlb{stroke:#c2410c}
+svg .hitb{stroke:transparent;stroke-width:22;cursor:pointer;stroke-linecap:round}svg .hitb:hover{stroke:rgba(0,109,97,.13)}svg .hitb:focus{outline:none;stroke:rgba(204,119,47,.25)}
+svg text.omega{fill:#7c3aed;font-size:16px;font-weight:700}
+svg.fa{margin:auto}
+.mol-wrap.scroll{overflow-x:auto}
+.mini-btn{padding:5px 10px;font-size:.85rem}
+.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:5px 0;font-size:.92rem}.kv span:first-child{color:var(--muted)}.kv b{font-variant-numeric:tabular-nums}
+.slider-row{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;margin:8px 0;font-size:.9rem}.slider-row output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.slider-row{grid-template-columns:1fr 60px}.slider-row label{grid-column:1/-1}}
+svg .gl{stroke:#dfe6df;stroke-width:1}svg .gl.hot{stroke:#e2b48a;stroke-dasharray:5 4}svg .gl.room{stroke:#9fc0dd;stroke-dasharray:5 4}
+svg .tail{stroke:#a45b24;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}svg .tail.fl{stroke:#c47a3c}svg .tail.thin{stroke-width:1.5}
+svg .head{fill:#2f6fb0;stroke:#1d3f66;stroke-width:1}svg .head.fl{fill:#0b7a6b;stroke:#06564b}
+svg .chol{fill:#c9a44c;stroke:#8a6d24;stroke-width:1}svg .oh{fill:#b42318}
+</style>
+<header><div class="app-id"><a class="db-link" href="https://ugurlab.github.io/desk-and-bench/">Desk &amp; Bench</a><strong id="appName"></strong></div><div class="head-right"><div class="lang" role="group" aria-label="Language / Dil"><button type="button" data-lang="en">EN</button><button type="button" data-lang="tr">TR</button></div><span id="version"></span></div></header>
+<main><div class="hero"><h1 id="heroTitle"></h1><p class="lead" id="heroLead"></p></div>
+<nav class="tabs" id="tabs"></nav>
+<section id="fatty" hidden></section><section id="tag" hidden></section><section id="assembly" hidden></section><section id="membrane" hidden></section>
+</main>
+<footer class="made-by" id="madeBy"></footer>
+<script>
+'use strict';
+// ---------- Lipid chemistry core ----------
+// A fatty acid: {n: carbons, db: [[pos, 'c'|'t'], ...]} where pos is the Δ position (bond Cpos=Cpos+1, counted from COOH = C1).
+const FA = (n, db = []) => ({ n, db: db.slice().sort((a, b) => a[0] - b[0]) });
+const faKey = f => f.n + ':' + f.db.map(([p, g]) => p + g).join(',');
+
+// Common fatty acids. Names [en, tr]; letter code used in triacylglycerol shorthand.
+const COMMON_FA = [
+  ['butyric', FA(4), ['Butyric acid', 'Bütirik asit'], 'B'],
+  ['caproic', FA(6), ['Caproic acid', 'Kaproik asit'], 'Co'],
+  ['caprylic', FA(8), ['Caprylic acid', 'Kaprilik asit'], 'Cy'],
+  ['capric', FA(10), ['Capric acid', 'Kaprik asit'], 'C'],
+  ['lauric', FA(12), ['Lauric acid', 'Laurik asit'], 'La'],
+  ['myristic', FA(14), ['Myristic acid', 'Miristik asit'], 'M'],
+  ['palmitic', FA(16), ['Palmitic acid', 'Palmitik asit'], 'P'],
+  ['stearic', FA(18), ['Stearic acid', 'Stearik asit'], 'S'],
+  ['arachidic', FA(20), ['Arachidic acid', 'Araşidik asit'], 'A'],
+  ['behenic', FA(22), ['Behenic acid', 'Behenik asit'], 'Be'],
+  ['lignoceric', FA(24), ['Lignoceric acid', 'Lignoserik asit'], 'Lg'],
+  ['palmitoleic', FA(16, [[9, 'c']]), ['Palmitoleic acid', 'Palmitoleik asit'], 'Po'],
+  ['oleic', FA(18, [[9, 'c']]), ['Oleic acid', 'Oleik asit'], 'O'],
+  ['elaidic', FA(18, [[9, 't']]), ['Elaidic acid', 'Elaidik asit'], 'E'],
+  ['vaccenic', FA(18, [[11, 't']]), ['Vaccenic acid', 'Vaksenik asit'], 'V'],
+  ['linoleic', FA(18, [[9, 'c'], [12, 'c']]), ['Linoleic acid', 'Linoleik asit'], 'L'],
+  ['alinolenic', FA(18, [[9, 'c'], [12, 'c'], [15, 'c']]), ['α-Linolenic acid', 'α-Linolenik asit'], 'Ln'],
+  ['glinolenic', FA(18, [[6, 'c'], [9, 'c'], [12, 'c']]), ['γ-Linolenic acid', 'γ-Linolenik asit'], 'γLn'],
+  ['arachidonic', FA(20, [[5, 'c'], [8, 'c'], [11, 'c'], [14, 'c']]), ['Arachidonic acid', 'Araşidonik asit'], 'An'],
+  ['epa', FA(20, [[5, 'c'], [8, 'c'], [11, 'c'], [14, 'c'], [17, 'c']]), ['Eicosapentaenoic acid (EPA)', 'Eikozapentaenoik asit (EPA)'], 'EPA'],
+  ['erucic', FA(22, [[13, 'c']]), ['Erucic acid', 'Erusik asit'], 'Er'],
+  ['dha', FA(22, [[4, 'c'], [7, 'c'], [10, 'c'], [13, 'c'], [16, 'c'], [19, 'c']]), ['Docosahexaenoic acid (DHA)', 'Dokozaheksaenoik asit (DHA)'], 'DHA'],
+  ['nervonic', FA(24, [[15, 'c']]), ['Nervonic acid', 'Nervonik asit'], 'Nv']
+];
+const commonOf = f => COMMON_FA.find(r => faKey(r[1]) === faKey(f)) || null;
+
+// Melting points (°C) from Van den Bremt et al. 2012, OCL 19:83, Table 1 (doi:10.1051/ocl.2012.0441).
+const MP = { '4:': -7.9, '6:': -3.9, '8:': 16.3, '10:': 31.3, '12:': 44.0, '14:': 54.4, '16:': 62.9, '18:': 69.6, '20:': 75.4, '22:': 80.0, '18:9c': 13.4, '18:9c,12c': -5.0, '18:9c,12c,15c': -11.0 };
+const meltingPoint = f => MP[faKey(f)] ?? null;
+
+// Systematic names
+const NUM_EN = { 4: 'but', 5: 'pent', 6: 'hex', 7: 'hept', 8: 'oct', 9: 'non', 10: 'dec', 11: 'undec', 12: 'dodec', 13: 'tridec', 14: 'tetradec', 15: 'pentadec', 16: 'hexadec', 17: 'heptadec', 18: 'octadec', 19: 'nonadec', 20: 'icos', 21: 'henicos', 22: 'docos', 23: 'tricos', 24: 'tetracos' };
+const NUM_TR = { 4: 'büt', 5: 'pent', 6: 'heks', 7: 'hept', 8: 'okt', 9: 'non', 10: 'dek', 11: 'undek', 12: 'dodek', 13: 'tridek', 14: 'tetradek', 15: 'pentadek', 16: 'heksadek', 17: 'heptadek', 18: 'oktadek', 19: 'nonadek', 20: 'ikos', 21: 'henikos', 22: 'dokos', 23: 'trikos', 24: 'tetrakos' };
+const MULT = ['', '', 'di', 'tri', 'tetra', 'penta', 'hexa', 'hepta'];
+const MULT_TR = ['', '', 'di', 'tri', 'tetra', 'penta', 'heksa', 'hepta'];
+function systematicName(f, lang) {
+  const stem = (lang === 'tr' ? NUM_TR : NUM_EN)[f.n];
+  const k = f.db.length;
+  const acid = lang === 'tr' ? ' asit' : ' acid';
+  if (!k) return stem + (lang === 'tr' ? 'anoik' : 'anoic') + acid;
+  const ez = '(' + f.db.map(([p, g]) => p + (g === 'c' ? 'Z' : 'E')).join(',') + ')-';
+  const locs = f.db.map(d => d[0]).join(',');
+  const mult = (lang === 'tr' ? MULT_TR : MULT)[k];
+  const core = k === 1 ? `${stem}-${locs}-${lang === 'tr' ? 'enoik' : 'enoic'}` : `${stem}a-${locs}-${mult}${lang === 'tr' ? 'enoik' : 'enoic'}`;
+  return ez + core + acid;
+}
+const shorthand = f => f.n + ':' + f.db.length + (f.db.length ? ' Δ' + f.db.map(([p, g]) => p + (g === 'c' ? 'c' : 't')).join(',') : '');
+const omegaClass = f => f.db.length ? f.n - f.db.at(-1)[0] : null;
+const faFormula = f => ({ C: f.n, H: 2 * f.n - 2 * f.db.length, O: 2 });
+const MW = { C: 12.011, H: 1.008, O: 15.999 };
+const faMW = f => { const x = faFormula(f); return x.C * MW.C + x.H * MW.H + x.O * MW.O; };
+// Valid double-bond positions: between C2 and C(n-1); no two double bonds on neighbouring bonds.
+function canPlace(f, p) { return p >= 2 && p <= f.n - 2 && !f.db.some(([q]) => Math.abs(q - p) === 1); }
+function cycleBond(f, p) {
+  const cur = f.db.find(d => d[0] === p);
+  if (!cur) return canPlace(f, p) ? FA(f.n, [...f.db, [p, 'c']]) : f;
+  if (cur[1] === 'c') return FA(f.n, f.db.map(d => d[0] === p ? [p, 't'] : d));
+  return FA(f.n, f.db.filter(d => d[0] !== p));
+}
+
+// ---- Triacylglycerols ----
+const GLYCEROL = 3 * MW.C + 8 * MW.H + 3 * MW.O, WATER = 2 * MW.H + MW.O, KOH = 56.106, I2 = 253.809;
+function tag(fas) {
+  const mw = GLYCEROL + fas.reduce((s, f) => s + faMW(f), 0) - 3 * WATER;
+  const dbs = fas.reduce((s, f) => s + f.db.length, 0);
+  const C = 3 + fas.reduce((s, f) => s + f.n, 0), H = 8 + fas.reduce((s, f) => s + faFormula(f).H, 0) - 6;
+  return { mw, dbs, sv: 3 * KOH * 1000 / mw, iv: 100 * dbs * I2 / mw, formula: { C, H, O: 6 } };
+}
+// Codex Stan 210-1999 Table 2 (SV mg KOH/g; IV Wijs) and Table 1 (fatty acid %, ranges).
+const OILS = {
+  coconut: { en: 'Coconut oil', tr: 'Hindistan cevizi yağı', sv: [248, 265], iv: [6.3, 10.6], fa: { '12:0': [45.1, 53.2], '14:0': [16.8, 21.0], '16:0': [7.5, 10.2], '18:0': [2.0, 4.0], '18:1': [5.0, 10.0], '18:2': [1.0, 2.5], '18:3': [0, 0.2] } },
+  palm: { en: 'Palm oil', tr: 'Palm yağı', sv: [190, 209], iv: [50.0, 55.0], fa: { '12:0': [0, 0.5], '14:0': [0.5, 2.0], '16:0': [39.3, 47.5], '18:0': [3.5, 6.0], '18:1': [36.0, 44.0], '18:2': [9.0, 12.0], '18:3': [0, 0.5] } },
+  palmkernel: { en: 'Palm kernel oil', tr: 'Palm çekirdeği yağı', sv: [230, 254], iv: [14.1, 21.0] },
+  soybean: { en: 'Soybean oil', tr: 'Soya yağı', sv: [189, 195], iv: [124, 139], fa: { '12:0': [0, 0.1], '14:0': [0, 0.2], '16:0': [8.0, 13.5], '18:0': [2.0, 5.4], '18:1': [17, 30], '18:2': [48.0, 59.0], '18:3': [4.5, 11.0] } },
+  sunflower: { en: 'Sunflower oil', tr: 'Ayçiçek yağı', sv: [188, 194], iv: [118, 141], fa: { '12:0': [0, 0.1], '14:0': [0, 0.2], '16:0': [5.0, 7.6], '18:0': [2.7, 6.5], '18:1': [14.0, 39.4], '18:2': [48.3, 74.0], '18:3': [0, 0.3] } },
+  rapeseed: { en: 'Rapeseed (canola) oil', tr: 'Kanola (kolza) yağı', sv: [182, 193], iv: [105, 126], fa: { '12:0': [0, 0], '14:0': [0, 0.2], '16:0': [2.5, 7.0], '18:0': [0.8, 3.0], '18:1': [51.0, 70.0], '18:2': [15.0, 30.0], '18:3': [5.0, 14.0] } },
+  arachis: { en: 'Peanut (arachis) oil', tr: 'Yer fıstığı yağı', sv: [187, 196], iv: [86, 107] }
+};
+
+// ---- Self-assembly: packing parameter P = v / (a0 · lc), Israelachvili, Mitchell & Ninham 1976 ----
+// Tanford: v = 27.4 + 26.9·m Å³, lmax = 1.5 + 1.265·m Å, m = carbons in the hydrocarbon tail (chain carbons − 1, the C=O carbon excluded).
+// Illustrative simplification: each cis double bond shortens the effective chain length by 15 %.
+function packing({ chains, n, db, a0 }) {
+  const m = n - 1;
+  const v = chains * (27.4 + 26.9 * m);
+  const l = (1.5 + 1.265 * m) * (1 - 0.15 * db);
+  const P = v / (a0 * l);
+  const shape = P < 1 / 3 ? 'sphere' : P < 0.5 ? 'rod' : P <= 1 ? 'bilayer' : 'inverted';
+  return { v, l, P, shape };
+}
+const SDS = { cmc: 8.2, nagg: 62 }; // mM, 25 °C; aggregation number near the CMC
+
+// ---- Membranes: main transition temperatures (°C), Avanti Polar Lipids table (Silvius 1982; NIST LIPIDAT) ----
+const PCS = {
+  DLPC: { tm: -2, chains: '12:0/12:0', sat: true }, DMPC: { tm: 24, chains: '14:0/14:0', sat: true },
+  DPPC: { tm: 41, chains: '16:0/16:0', sat: true }, DSPC: { tm: 55, chains: '18:0/18:0', sat: true },
+  POPC: { tm: -2, chains: '16:0/18:1 Δ9c', sat: false, kinks: 1 }, DOPC: { tm: -17, chains: '18:1 Δ9c/18:1 Δ9c', sat: false, kinks: 2 },
+  DEPC: { tm: 12, chains: '18:1 Δ9t/18:1 Δ9t', sat: false, kinks: 0, trans: true }, DLiPC: { tm: -57, chains: '18:2/18:2', sat: false, kinks: 4 }
+};
+// Illustrative two-state model: fluid fraction is a sigmoid around Tm; cholesterol broadens the transition
+// and lowers its enthalpy until it disappears near 40–50 mol %.
+function membraneState(tm, T, chol) {
+  const w = 0.7 + 0.45 * chol;              // °C, half-width grows with cholesterol
+  const f = 1 / (1 + Math.exp(-(T - tm) / w));
+  const dH = Math.max(0, 1 - chol / 45);
+  const cp = dH * f * (1 - f) / w;          // derivative of f, scaled by enthalpy
+  // order parameter: gel 0.9, fluid 0.3; cholesterol pulls both toward liquid-ordered ~0.7
+  const S0 = 0.9 * (1 - f) + 0.3 * f, pull = Math.min(chol / 40, 1);
+  const S = S0 + (0.7 - S0) * pull * 0.85;
+  return { f, cp, S, w, dH };
+}
+
+if (typeof module !== 'undefined') module.exports = { FA, faKey, COMMON_FA, commonOf, meltingPoint, systematicName, shorthand, omegaClass, faMW, canPlace, cycleBond, tag, OILS, packing, SDS, PCS, membraneState };
+
+// ---------- SVG drawing for lipids ----------
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const ln = (x1, y1, x2, y2, cls = 'b', extra = '') => `<line class="${cls}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" ${extra}/>`;
+const tx = (x, y, s, cls = '', extra = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls}" ${extra}>${esc(s)}</text>`;
+function svgWrap(inner, vb, label, cls = '') { return `<svg class="mol ${cls}" viewBox="${vb.map(v => v.toFixed(1)).join(' ')}" role="img" aria-label="${esc(label)}">${inner}</svg>`; }
+
+// 2D skeletal geometry of a fatty acyl chain. Returns carbon points (index 0 = C1).
+// Zigzag with 120° bond angles; a cis double bond keeps the turn direction (kink), trans alternates as usual.
+function chainPoints(f, L = 24) {
+  const pts = [[0, 0]];
+  let ang = 30, sign = -1;
+  const cis = new Set(f.db.filter(d => d[1] === 'c').map(d => d[0]));
+  // Methylene carbons between two cis double bonds (C=C–CH2–C=C). Every second one is drawn with a
+  // counter-turn (a different rotation about a single bond) so polyunsaturated chains curve into a U
+  // instead of closing on themselves.
+  const between = [];
+  for (const p of cis) if (cis.has(p + 3)) between.push(p + 2);
+  between.sort((a, b) => a - b);
+  const counter = new Set(between.filter((_, i) => i % 2 === 1));
+  for (let i = 1; i < f.n; i++) {
+    const r = ang * Math.PI / 180, [x, y] = pts[i - 1];
+    pts.push([x + L * Math.cos(r), y - L * Math.sin(r)]);
+    // turn at carbon C(i+1) (index i) before the next bond
+    const atom = i + 1;
+    if (cis.has(atom - 1) || counter.has(atom)) { /* keep sign */ } else sign = -sign;
+    ang += sign * 60;
+  }
+  return pts;
+}
+// Rotate so the C1→Cn direction is horizontal (C1 on the left).
+function aligned(pts) {
+  const [x0, y0] = pts[0], [x1, y1] = pts.at(-1);
+  const a = -Math.atan2(y1 - y0, x1 - x0);
+  const c = Math.cos(a), s = Math.sin(a);
+  return pts.map(([x, y]) => [(x - x0) * c - (y - y0) * s, (x - x0) * s + (y - y0) * c]);
+}
+// Draw a fatty acid (or acyl chain). opts: {head:'acid'|'ester'|'carboxylate', clickable, ox, oy, nums, hlPos:Set, omega}
+function faDrawing(f, opts = {}) {
+  const pts0 = aligned(chainPoints(f, opts.L || 24));
+  const ox = opts.ox || 0, oy = opts.oy || 0;
+  const P = pts0.map(([x, y]) => [x + ox, y + oy]);
+  let bonds = '', labels = '', hits = '';
+  const dbMap = new Map(f.db.map(d => [d[0], d[1]]));
+  for (let i = 0; i < P.length - 1; i++) {
+    const pos = i + 1; // bond C(pos)=C(pos+1)
+    const [x1, y1] = P[i], [x2, y2] = P[i + 1];
+    const g = dbMap.get(pos);
+    const hl = opts.hlPos && opts.hlPos.has(pos);
+    bonds += ln(x1, y1, x2, y2, 'b' + (g ? ' dbl' : '') + (hl ? ' hlb' : ''));
+    if (g) {
+      // second line on the side of the previous carbon
+      const prev = P[i - 1] || P[i], next = P[i + 2] || P[i + 1];
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const ref = g === 'c' ? [(prev[0] + next[0]) / 2, (prev[1] + next[1]) / 2] : prev;
+      let nx = -(y2 - y1), ny = x2 - x1; const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl;
+      if ((ref[0] - mx) * nx + (ref[1] - my) * ny < 0) { nx = -nx; ny = -ny; }
+      const sh = 0.18, o = 5;
+      bonds += ln(x1 + (x2 - x1) * sh + nx * o, y1 + (y2 - y1) * sh + ny * o, x2 - (x2 - x1) * sh + nx * o, y2 - (y2 - y1) * sh + ny * o, 'b dbl ' + (g === 'c' ? 'cis' : 'trans'));
+    }
+    if (opts.clickable && pos >= 2 && pos <= f.n - 2) {
+      hits += `<line class="hitb" data-p="${pos}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" tabindex="0" role="button" aria-label="C${pos}–C${pos + 1}${g ? (g === 'c' ? ' cis' : ' trans') : ''}"/>`;
+    }
+  }
+  // head group at C1: =O and OH / O– / O(ester) placed opposite to the chain
+  const [cx, cy] = P[0], [nx2, ny2] = P[1];
+  const back = Math.atan2(cy - ny2, cx - nx2);
+  const a1 = back + Math.PI / 3, a2 = back - Math.PI / 3, Lh = 22;
+  const o1 = [cx + Lh * Math.cos(a1), cy + Lh * Math.sin(a1)], o2 = [cx + Lh * Math.cos(a2), cy + Lh * Math.sin(a2)];
+  const up = o1[1] < o2[1] ? [o1, o2] : [o2, o1];
+  const [dO, sO] = up;
+  const ddx = dO[0] - cx, ddy = dO[1] - cy, dl = Math.hypot(ddx, ddy), px = -ddy / dl * 4, py = ddx / dl * 4;
+  bonds += ln(cx, cy, dO[0] - ddx * 0.25, dO[1] - ddy * 0.25) + ln(cx + px, cy + py, dO[0] - ddx * 0.25 + px, dO[1] - ddy * 0.25 + py);
+  labels += tx(dO[0] + ddx * 0.12, dO[1] + ddy * 0.12, 'O', 'g o');
+  const head = opts.head || 'acid';
+  const sx = sO[0] - cx, sy = sO[1] - cy;
+  if (head === 'ester') { bonds += ln(cx, cy, sO[0] - sx * 0.25, sO[1] - sy * 0.25); labels += tx(sO[0] + sx * 0.12, sO[1] + sy * 0.12, 'O', 'g o'); }
+  else { bonds += ln(cx, cy, sO[0] - sx * 0.3, sO[1] - sy * 0.3); labels += tx(sO[0] + sx * 0.2 - 4, sO[1] + sy * 0.2, head === 'carboxylate' ? 'O⁻ Na⁺' : 'HO', 'g o', head === 'carboxylate' ? 'style="text-anchor:end"' : ''); }
+  if (opts.nums) P.forEach(([x, y], i) => {
+    const prev = P[i - 1] || P[i + 1], next = P[i + 1] || P[i - 1];
+    const mx = (prev[0] + next[0]) / 2, my = (prev[1] + next[1]) / 2;
+    let dx = x - mx, dy = y - my; const d = Math.hypot(dx, dy) || 1;
+    labels += tx(x + dx / d * 13, y + dy / d * 13, String(i + 1), 'cnum');
+  });
+  if (opts.omega) { const [x, y] = P.at(-1), [px2, py2] = P.at(-2); const dx = x - px2, dy = y - py2, d = Math.hypot(dx, dy); labels += tx(x + dx / d * 30, y + dy / d * 30, 'ω', 'omega'); }
+  const xs = [...P.map(p => p[0]), dO[0], sO[0] - (head === 'carboxylate' ? 60 : 24)], ys = [...P.map(p => p[1]), dO[1], sO[1]];
+  if (opts.omega) { const [x, y] = P.at(-1), [px2, py2] = P.at(-2), dx = x - px2, dy = y - py2, d = Math.hypot(dx, dy); xs.push(x + dx / d * 38); ys.push(y + dy / d * 38); }
+  return { svg: bonds + labels + hits, box: [Math.min(...xs) - 14, Math.min(...ys) - 18, Math.max(...xs) + 20, Math.max(...ys) + 18], P, sO };
+}
+function faSVG(f, opts = {}, label = '') {
+  const d = faDrawing(f, opts);
+  const [x0, y0, x1, y1] = d.box, pad = opts.pad ?? 6;
+  const w = x1 - x0 + 2 * pad, h = y1 - y0 + 2 * pad;
+  return svgWrap(d.svg, [x0 - pad, y0 - pad, w, h], label, opts.cls || '').replace('<svg ', `<svg style="max-width:${(w * (opts.scale || 1.25)).toFixed(0)}px" `);
+}
+
+// ---------- Language and app shell ----------
+let LANG = (navigator.language || 'en').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+const tt = (en, tr) => LANG === 'tr' ? tr : en;
+const lg = a => a[LANG === 'tr' ? 1 : 0];
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+const num = (x, d = 1) => { const s = x.toFixed(d); return LANG === 'tr' ? s.replace('.', ',') : s; };
+const deg = x => { const d = Number.isInteger(x) ? 0 : 1; return (x < 0 ? '−' + num(-x, d) : num(x, d)) + ' °C'; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const faName = f => { const c = commonOf(f); return c ? lg(c[2]) : systematicName(f, LANG); };
+
+const MODULES = [];
+const registerModule = m => MODULES.push(m);
+const TAB_TITLES = [['fatty', 'Fatty acids', 'Yağ asitleri'], ['tag', 'Triglycerides', 'Trigliseritler'], ['assembly', 'Self-assembly', 'Kendiliğinden düzenlenme'], ['membrane', 'Membranes', 'Membranlar']];
+let activeTab = 'fatty';
+function showTab(id) {
+  activeTab = id;
+  for (const m of MODULES) { const el = $('#' + m.id); const on = m.id === id; el.hidden = !on; if (on && m.onShow) m.onShow(); if (!on && m.onHide) m.onHide(); }
+  renderShell();
+}
+function renderShell() {
+  document.documentElement.lang = LANG;
+  document.title = tt('Lipid Simulation Lab', 'Lipit Simülasyon Laboratuvarı') + ' · Desk & Bench';
+  $('#appName').textContent = tt('Lipid Simulation Lab', 'Lipit Simülasyon Laboratuvarı');
+  $('#version').textContent = tt('Version', 'Sürüm') + ' 1.0';
+  $('#heroTitle').textContent = tt('Lipid Simulation Lab', 'Lipit Simülasyon Laboratuvarı');
+  $('#heroLead').textContent = tt(
+    'Build fatty acids bond by bond, assemble triglycerides and saponify them, watch amphiphiles organize into micelles and bilayers, and melt a membrane.',
+    'Yağ asitlerini bağ bağ kurun, trigliserit oluşturup sabunlaştırın, amfifillerin misel ve çift tabakaya dizilişini izleyin ve bir membranı eritin.');
+  $('#tabs').setAttribute('aria-label', tt('Lab sections', 'Laboratuvar bölümleri'));
+  $('#tabs').innerHTML = TAB_TITLES.map(([id, en, tr], i) => `<button type="button" data-tab="${id}" aria-pressed="${id === activeTab}" aria-controls="${id}"><b>${i + 1}</b>${tt(en, tr)}</button>`).join('');
+  $$('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  $('#madeBy').innerHTML = tt('Made by', 'Hazırlayan:') + ' <a href="https://github.com/ugurlab">ugurlab</a> · <a href="https://ugurlab.github.io/desk-and-bench/">Desk &amp; Bench</a>';
+}
+function setLang(l) { LANG = l; renderShell(); for (const m of MODULES) m.render(); }
+
+// Multiple-choice helper. q = {text, html, choices, answer, explain, hint}
+function quizBlock(container, q, onNext) {
+  container.innerHTML = `<p class="quiz-q">${q.text}</p>${q.html || ''}<div class="choices">${q.choices.map((c, i) => `<button type="button" data-i="${i}">${c}</button>`).join('')}</div><p class="status small" role="status"></p><div class="toolbar tight"><button type="button" class="next">${tt('Next question', 'Sonraki soru')}</button></div>`;
+  const status = $('.status', container);
+  $$('.choices button', container).forEach(b => b.onclick = () => {
+    if (+b.dataset.i === q.answer) {
+      $$('.choices button', container).forEach(x => x.disabled = true); b.classList.add('right');
+      status.innerHTML = `<span class="ok">${tt('Correct.', 'Doğru.')}</span> ${q.explain}`;
+    } else { b.classList.add('wrong'); b.disabled = true; status.innerHTML = `<span class="bad">${tt('Not this one.', 'Bu değil.')}</span> ${q.hint || tt('Try another answer.', 'Başka bir cevap deneyin.')}`; }
+  });
+  $('.next', container).onclick = onNext;
+}
+// Slider row helper
+const sliderRow = (id, label, min, max, step, val, out) => `<div class="slider-row"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><output id="${id}Out">${out}</output></div>`;
+
+// ---------- Module 1: Fatty acid builder ----------
+(() => {
+  const PRESETS = ['lauric', 'palmitic', 'stearic', 'oleic', 'elaidic', 'linoleic', 'alinolenic', 'arachidonic', 'epa', 'dha'];
+  const st = { f: COMMON_FA.find(r => r[0] === 'oleic')[1], quiz: null };
+  const root = () => $('#fatty');
+  const fa = k => COMMON_FA.find(r => r[0] === k)[1];
+
+  function stack(f, label, ref) {
+    const rows = 5, gap = 6;
+    const d = faDrawing(f, { head: 'acid' });
+    const [x0, y0, , y1] = d.box, h = y1 - y0;
+    const x1 = Math.max(d.box[2], faDrawing(ref, { head: 'acid' }).box[2]);
+    let g = '';
+    for (let i = 0; i < rows; i++) g += `<g transform="translate(0 ${(i * (h + gap)).toFixed(1)})">${d.svg}</g>`;
+    const H = rows * (h + gap) - gap;
+    return `<svg class="mol" viewBox="${(x0 - 6).toFixed(1)} ${(y0 - 6).toFixed(1)} ${(x1 - x0 + 12).toFixed(1)} ${(H + 12).toFixed(1)}" role="img" aria-label="${label}">${g}</svg>`;
+  }
+
+  function mpChart(f) {
+    const W = 520, H = 256, L = 46, B = 40, T = 14, R = 14;
+    const xs = n => L + (W - L - R) * (n - 4) / 20, ys = t => T + (H - T - B) * (1 - (t + 20) / 110);
+    let g = '';
+    for (let t = -20; t <= 90; t += 20) g += `<line x1="${L}" x2="${W - R}" y1="${ys(t)}" y2="${ys(t)}" class="gl"/>` + tx(L - 8, ys(t), String(t), 'cap', 'style="text-anchor:end"');
+    for (let n = 4; n <= 24; n += 4) g += tx(xs(n), H - B + 14, String(n), 'cap');
+    g += tx((L + W - R) / 2, H - 6, tt('Carbon atoms', 'Karbon sayısı'), 'cap');
+    g += `<line x1="${L}" x2="${W - R}" y1="${ys(37)}" y2="${ys(37)}" class="gl hot"/>` + tx(W - R - 2, ys(37) - 8, tt('body 37 °C', 'vücut 37 °C'), 'cap', 'style="text-anchor:end;fill:#a45b24"');
+    g += `<line x1="${L}" x2="${W - R}" y1="${ys(20)}" y2="${ys(20)}" class="gl room"/>` + tx(W - R - 2, ys(20) - 8, tt('room 20 °C', 'oda 20 °C'), 'cap', 'style="text-anchor:end;fill:#2f6fb0"');
+    const sat = [4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map(n => [n, meltingPoint(FA(n))]);
+    g += `<polyline points="${sat.map(([n, t]) => xs(n) + ',' + ys(t)).join(' ')}" fill="none" stroke="#51666a" stroke-width="2"/>`;
+    for (const [n, t] of sat) g += `<circle cx="${xs(n)}" cy="${ys(t)}" r="4" fill="#51666a"/>`;
+    const uns = [['oleic', '18:1'], ['linoleic', '18:2'], ['alinolenic', '18:3']];
+    uns.forEach(([k, lab], i) => { const t = meltingPoint(fa(k)); g += `<circle cx="${xs(18) + 10 + i * 10}" cy="${ys(t)}" r="4.5" fill="#0b7a6b"/>` + tx(xs(18) + 34 + i * 10, ys(t), lab, 'cap', 'style="text-anchor:start;fill:#0b7a6b"'); });
+    const mp = meltingPoint(f);
+    if (mp !== null) { const x = f.db.length ? xs(18) + 10 + (f.db.length - 1) * 10 : xs(f.n); g += `<circle cx="${x}" cy="${ys(mp)}" r="9" fill="none" stroke="#c2410c" stroke-width="2.5"/>`; }
+    return `<svg class="mol" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tt('Melting point against chain length', 'Zincir uzunluğuna karşı erime noktası')}">${g}</svg>`;
+  }
+
+  function info(f) {
+    const c = commonOf(f), mp = meltingPoint(f), om = omegaClass(f);
+    const trans = f.db.some(d => d[1] === 't'), cisN = f.db.filter(d => d[1] === 'c').length;
+    const state = t => mp === null ? '—' : mp > t ? tt('solid', 'katı') : tt('liquid', 'sıvı');
+    const notes = [];
+    if (c && (c[0] === 'linoleic' || c[0] === 'alinolenic')) notes.push(tt('<b>Essential fatty acid.</b> Humans cannot put a double bond beyond C9, so linoleic (ω-6) and α-linolenic (ω-3) acids must come from the diet.', '<b>Esansiyel yağ asidi.</b> İnsan C9’un ötesine çift bağ koyamaz; bu yüzden linoleik (ω-6) ve α-linolenik (ω-3) asit besinle alınmalıdır.'));
+    if (trans) notes.push(tt('<b>Trans double bond.</b> The chain stays almost straight, so it packs like a saturated chain. Industrial trans fats form during partial hydrogenation of oils; small amounts also come from ruminant fat.', '<b>Trans çift bağ.</b> Zincir neredeyse düz kalır ve doymuş zincir gibi sıkı paketlenir. Endüstriyel trans yağlar yağların kısmi hidrojenasyonunda oluşur; az miktarı geviş getiren hayvanların yağından gelir.'));
+    if (cisN) notes.push(tt(`<b>${cisN} cis double bond${cisN > 1 ? 's' : ''}.</b> Each cis bond puts a ~30° bend into the real chain (drawn as a kink), so neighbouring chains cannot pack tightly.`, `<b>${cisN} cis çift bağ.</b> Her cis bağ gerçek zincire yaklaşık 30°’lik bir bükülme katar (çizimde kıvrım); komşu zincirler sıkı paketlenemez.`));
+    if (om === 3 || om === 6) notes.push(tt(`<b>ω-${om} family:</b> the last double bond is ${om} carbons from the methyl (ω) end. Animals can lengthen and desaturate these chains towards the carboxyl end, but cannot move a fatty acid from one ω family to another.`, `<b>ω-${om} ailesi:</b> son çift bağ metil (ω) ucundan ${om} karbon uzakta. Hayvanlar bu zincirleri karboksil ucuna doğru uzatıp doymamış hâle getirebilir, ama bir ω ailesinden diğerine geçiremez.`));
+    return `
+      <p class="small muted">${tt('This fatty acid', 'Bu yağ asidi')}</p>
+      <p class="big-name">${c ? lg(c[2]) : tt('Unnamed fatty acid', 'Adı olmayan yağ asidi')}</p>
+      <p class="small" style="word-break:break-word">${systematicName(f, LANG)}</p>
+      <div class="kv"><span>${tt('Shorthand', 'Kısa gösterim')}</span><b>${shorthand(f)}</b></div>
+      <div class="kv"><span>${tt('ω family', 'ω ailesi')}</span><b>${om ? 'ω-' + om : tt('saturated', 'doymuş')}</b></div>
+      <div class="kv"><span>${tt('Formula', 'Formül')}</span><b>C${sub(f.n)}H${sub(2 * f.n - 2 * f.db.length)}O₂</b></div>
+      <div class="kv"><span>${tt('Molar mass', 'Mol kütlesi')}</span><b>${num(faMW(f), 2)} g/mol</b></div>
+      <div class="kv"><span>${tt('Melting point', 'Erime noktası')}</span><b>${mp === null ? tt('not in the reference table', 'kaynak tabloda yok') : deg(mp)}</b></div>
+      <div class="kv"><span>${tt('At 20 °C / 37 °C', '20 °C / 37 °C’de')}</span><b>${state(20)} / ${state(37)}</b></div>
+      ${notes.map(n => `<div class="note"><p>${n}</p></div>`).join('')}`;
+  }
+
+  function newQuiz() {
+    const kind = pick(['omega', 'mp', 'short', 'omega', 'mp']);
+    if (kind === 'omega') {
+      const k = pick(['linoleic', 'alinolenic', 'arachidonic', 'epa', 'dha', 'oleic', 'glinolenic', 'palmitoleic']), f = fa(k), om = omegaClass(f);
+      const choices = ['ω-3', 'ω-6', 'ω-7', 'ω-9'];
+      return { text: tt('Which ω family does this fatty acid belong to?', 'Bu yağ asidi hangi ω ailesindendir?'), html: `<div class="mol-wrap">${faSVG(f, { nums: true, omega: true }, '')}</div>`, choices, answer: choices.indexOf('ω-' + om),
+        explain: tt(`Count from the ω (methyl) carbon: the first double bond starts at carbon ${om}. ${lg(commonOf(f)[2])} is ω-${om}.`, `ω (metil) karbonundan sayın: ilk çift bağ ${om}. karbonda başlıyor. ${lg(commonOf(f)[2])}, ω-${om} ailesindendir.`),
+        hint: tt('ω counting starts at the methyl end, not at the carboxyl group.', 'ω sayımı karboksil grubundan değil, metil ucundan başlar.') };
+    }
+    if (kind === 'mp') {
+      const pool = ['lauric', 'myristic', 'palmitic', 'stearic', 'oleic', 'linoleic', 'alinolenic', 'capric', 'caprylic'];
+      const [a, b] = shuffle(pool).slice(0, 2).map(fa);
+      const hi = meltingPoint(a) > meltingPoint(b) ? 0 : 1;
+      return { text: tt('Which of these has the higher melting point?', 'Hangisinin erime noktası daha yüksek?'), choices: [lg(commonOf(a)[2]) + ' (' + shorthand(a) + ')', lg(commonOf(b)[2]) + ' (' + shorthand(b) + ')'], answer: hi,
+        explain: tt(`${lg(commonOf(a)[2])}: ${deg(meltingPoint(a))}; ${lg(commonOf(b)[2])}: ${deg(meltingPoint(b))}. Longer chains raise the melting point; cis double bonds lower it.`, `${lg(commonOf(a)[2])}: ${deg(meltingPoint(a))}; ${lg(commonOf(b)[2])}: ${deg(meltingPoint(b))}. Uzun zincir erime noktasını yükseltir, cis çift bağ düşürür.`),
+        hint: tt('Compare double bonds first, then chain length.', 'Önce çift bağları, sonra zincir uzunluğunu karşılaştırın.') };
+    }
+    const k = pick(['oleic', 'linoleic', 'alinolenic', 'palmitoleic', 'arachidonic', 'erucic', 'glinolenic']), f = fa(k);
+    const right = shorthand(f);
+    const wrong = [shorthand(FA(f.n, f.db.map(([p, g]) => [f.n - p, g]))), f.n + ':' + f.db.length + ' Δ' + f.db.map(([p]) => (p + 1) + 'c').join(','), (f.n - 2) + ':' + f.db.length + ' Δ' + f.db.map(([p]) => p + 'c').join(',')];
+    const choices = shuffle([...new Set([right, ...wrong])]).slice(0, 4);
+    if (!choices.includes(right)) choices[0] = right;
+    return { text: tt('Which shorthand describes this fatty acid?', 'Bu yağ asidini hangi kısa gösterim tanımlar?'), html: `<div class="mol-wrap">${faSVG(f, { nums: false }, '')}</div>`, choices, answer: choices.indexOf(right),
+      explain: tt(`${right}: ${f.n} carbons, ${f.db.length} double bond(s); Δ numbers count from the carboxyl carbon (C1).`, `${right}: ${f.n} karbon, ${f.db.length} çift bağ; Δ numaraları karboksil karbonundan (C1) sayılır.`),
+      hint: tt('Number the chain from the COOH carbon as C1.', 'Zinciri COOH karbonu C1 olacak şekilde numaralayın.') };
+  }
+
+  function render() {
+    const f = st.f;
+    root().innerHTML = `
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><div><h2>${tt('Build a fatty acid', 'Bir yağ asidi kurun')}</h2>
+        <p class="small">${tt('Click a C–C bond to make it a cis double bond, click again for trans, a third time to make it single again. Numbers count from the carboxyl carbon (Δ); ω marks the methyl end.', 'Bir C–C bağına tıklayınca cis çift bağ olur, yeniden tıklayınca trans, üçüncü tıkta tekrar tekli bağ. Numaralar karboksil karbonundan sayılır (Δ); ω metil ucunu gösterir.')}</p></div></div>
+        <div class="toolbar tight" role="group" aria-label="${tt('Common fatty acids', 'Yaygın yağ asitleri')}">${PRESETS.map(k => `<button type="button" class="mini-btn" data-k="${k}" aria-pressed="${faKey(fa(k)) === faKey(f)}">${lg(commonOf(fa(k))[2]).replace(/ acid| asit/, '').replace(/\s*\(.*\)/, '')}</button>`).join('')}</div>
+        <div class="toolbar tight"><span class="small muted">${tt('Chain length', 'Zincir uzunluğu')}</span>
+          <button type="button" id="faMinus" class="mini-btn" ${f.n <= 4 ? 'disabled' : ''} aria-label="${tt('Shorter', 'Kısalt')}">−</button><b>${f.n} C</b><button type="button" id="faPlus" class="mini-btn" ${f.n >= 24 ? 'disabled' : ''} aria-label="${tt('Longer', 'Uzat')}">+</button>
+          <button type="button" id="faClear" class="mini-btn" ${f.db.length ? '' : 'disabled'}>${tt('Remove double bonds', 'Çift bağları kaldır')}</button></div>
+        <div class="mol-wrap scroll">${faSVG(f, { nums: true, omega: true, clickable: true, cls: 'fa', scale: 1.35 }, systematicName(f, LANG))}</div>
+        <div class="legend"><span><i style="background:#0b7a6b;height:3px"></i>cis</span><span><i style="background:#a45b24;height:3px"></i>trans</span><span style="color:#7c3aed"><b>ω</b> ${tt('methyl end', 'metil ucu')}</span></div>
+      </article>
+      <aside class="card">${info(f)}</aside>
+      <article class="card">
+        <h3>${tt('How the chains pack', 'Zincirler nasıl paketlenir?')}</h3>
+        <p class="small">${tt('Five copies side by side, compared with the saturated chain of the same length. Tighter packing means more van der Waals contact and a higher melting point.', 'Beş kopya yan yana; aynı uzunluktaki doymuş zincirle karşılaştırma. Sıkı paketlenme daha fazla van der Waals teması ve daha yüksek erime noktası demektir.')}</p>
+        <div class="grid even" style="gap:10px"><div><span class="label">${tt('This fatty acid', 'Bu yağ asidi')}</span><div class="mol-wrap">${stack(f, tt('Packing of this fatty acid', 'Bu yağ asidinin paketlenmesi'), FA(f.n))}</div></div>
+        <div><span class="label">${tt('Saturated', 'Doymuş')} ${f.n}:0</span><div class="mol-wrap">${stack(FA(f.n), tt('Packing of the saturated chain', 'Doymuş zincirin paketlenmesi'), f)}</div></div></div>
+      </article>
+      <aside class="card">
+        <h3>${tt('Melting points', 'Erime noktaları')}</h3>
+        <p class="small">${tt('Saturated acids (grey) and the C18 acids with 1–3 cis double bonds (green). The orange ring marks your fatty acid when it is in the table.', 'Doymuş asitler (gri) ve 1–3 cis çift bağlı C18 asitleri (yeşil). Turuncu halka, tablodaysa sizin yağ asidinizi gösterir.')}</p>
+        <div class="mol-wrap">${mpChart(f)}</div>
+        <p class="small muted">${tt('Data: Van den Bremt et al., OCL 2012, Table 1.', 'Veri: Van den Bremt ve ark., OCL 2012, Tablo 1.')}</p>
+      </aside>
+      <article class="card full" id="faQuiz"><h2>${tt('Check yourself', 'Kendinizi sınayın')}</h2><div class="quiz"></div></article>
+    </div>`;
+    const R = root();
+    $$('[data-k]', R).forEach(b => b.onclick = () => { st.f = fa(b.dataset.k); render(); });
+    $('#faMinus').onclick = () => { st.f = FA(f.n - 1, f.db.filter(([p]) => p <= f.n - 3)); render(); };
+    $('#faPlus').onclick = () => { st.f = FA(f.n + 1, f.db); render(); };
+    $('#faClear').onclick = () => { st.f = FA(f.n); render(); };
+    const toggle = p => { st.f = cycleBond(st.f, p); render(); const el = $(`.hitb[data-p="${p}"]`, root()); el && el.focus(); };
+    $$('.hitb', R).forEach(h => { h.onclick = () => toggle(+h.dataset.p); h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(+h.dataset.p); } }; });
+    if (!st.quiz) st.quiz = newQuiz();
+    const draw = () => quizBlock($('#faQuiz .quiz'), st.quiz, () => { st.quiz = newQuiz(); draw(); });
+    draw();
+  }
+  registerModule({ id: 'fatty', render: () => { st.quiz = null; render(); } });
+})();
+
+// ---------- Module 2: Triglycerides, saponification, SV and IV ----------
+(() => {
+  const ACYL = {
+    butyric: ['butyryl', 'butiril'], caprylic: ['octanoyl', 'oktanoil'], lauric: ['lauroyl', 'lauroil'], myristic: ['myristoyl', 'miristoil'],
+    palmitic: ['palmitoyl', 'palmitoil'], stearic: ['stearoyl', 'stearoil'], oleic: ['oleoyl', 'oleoil'], elaidic: ['elaidoyl', 'elaidoil'],
+    linoleic: ['linoleoyl', 'linoleoil'], alinolenic: ['α-linolenoyl', 'α-linolenoil'], erucic: ['erucoyl', 'erusoil'], epa: ['eicosapentaenoyl', 'eikozapentaenoil'], dha: ['docosahexaenoyl', 'dokozaheksaenoil']
+  };
+  const KEYS = Object.keys(ACYL);
+  const fa = k => COMMON_FA.find(r => r[0] === k)[1];
+  const code = k => COMMON_FA.find(r => r[0] === k)[3];
+  const TAG_PRESETS = [
+    ['Tripalmitin', 'Tripalmitin', ['palmitic', 'palmitic', 'palmitic']], ['Triolein', 'Triolein', ['oleic', 'oleic', 'oleic']],
+    ['Trilaurin', 'Trilaurin', ['lauric', 'lauric', 'lauric']], ['POS (cocoa butter)', 'POS (kakao yağı)', ['palmitic', 'oleic', 'stearic']],
+    ['OLL (seed oils)', 'OLL (tohum yağları)', ['oleic', 'linoleic', 'linoleic']]
+  ];
+  const UNKNOWN = ['coconut', 'palmkernel', 'palm', 'arachis', 'soybean'];
+  const st = { sn: ['palmitic', 'oleic', 'stearic'], saponified: false, lab: null };
+  const root = () => $('#tag');
+  const mid = r => (r[0] + r[1]) / 2;
+
+  function newLab() {
+    const oil = pick(UNKNOWN), O = OILS[oil];
+    const sv = mid(O.sv) * (1 + (Math.random() - 0.5) * 0.01), iv = mid(O.iv) * (1 + (Math.random() - 0.5) * 0.02);
+    const W1 = +(1.8 + Math.random() * 0.4).toFixed(4), B1 = +(25.0 + (Math.random() - 0.5) * 0.2).toFixed(2);
+    const S1 = +(B1 - sv * W1 / (56.1 * 0.5)).toFixed(2);
+    const W2 = +Math.min(2.0, Math.max(0.15, 20 / iv)).toFixed(4), B2 = +(45.0 + (Math.random() - 0.5) * 0.3).toFixed(2);
+    const S2 = +(B2 - iv * W2 / (12.69 * 0.1)).toFixed(2);
+    st.lab = { oil, W1, B1, S1, W2, B2, S2, sv: (B1 - S1) * 0.5 * 56.1 / W1, iv: (B2 - S2) * 0.1 * 12.69 / W2, step: 0, msg: '', wrong: [] };
+  }
+  newLab();
+
+  function tagSVG(keys, saponified) {
+    const GX = 46;
+    let g = '', y = 0, prevBottom = null, gly = [];
+    keys.forEach((k, i) => {
+      const d0 = faDrawing(fa(k), { head: saponified ? 'carboxylate' : 'ester', L: 20 });
+      const sO = d0.sO, [bx0, by0, bx1, by1] = d0.box;
+      const dx = saponified ? 150 - sO[0] : GX + 34 - sO[0];
+      // vertical placement: keep boxes apart
+      let dy = prevBottom === null ? 30 - by0 : prevBottom + 16 - by0;
+      const yC = sO[1] + dy;
+      if (gly.length && yC - gly.at(-1) < 44) dy += 44 - (yC - gly.at(-1));
+      g += `<g transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})">${d0.svg}</g>`;
+      gly.push(sO[1] + dy); prevBottom = by1 + dy;
+    });
+    let back = '';
+    const lab = saponified ? ['H₂C–OH', 'HC–OH', 'H₂C–OH'] : ['H₂C', 'HC', 'H₂C'];
+    gly.forEach((yy, i) => {
+      if (!saponified) back += ln(GX + 16, yy, GX + 26, yy);
+      back += tx(GX - (saponified ? 4 : 0), yy, lab[i], 'g', saponified ? 'style="text-anchor:middle"' : '');
+      if (i) back += ln(GX, gly[i - 1] + 11, GX, yy - 11);
+      if (!saponified) back += tx(GX - 40, yy, 'sn-' + (i + 1), 'cap');
+    });
+    if (saponified) back += tx(GX, gly.at(-1) + 34, tt('glycerol', 'gliserol'), 'cap') ;
+    const W = 640, H = prevBottom + 24;
+    return `<svg class="mol" viewBox="-10 0 ${W} ${H.toFixed(0)}" role="img" aria-label="${saponified ? tt('Glycerol and three soap molecules', 'Gliserol ve üç sabun molekülü') : tt('Triacylglycerol', 'Triaçilgliserol')}">${back}${g}</svg>`;
+  }
+
+  function oilChart(point) {
+    const W = 560, H = 306, L = 50, B = 44, T = 14, R = 14;
+    const xs = v => L + (W - L - R) * (v - 175) / (275 - 175), ys = v => T + (H - T - B) * (1 - v / 150);
+    let g = '';
+    for (let v = 0; v <= 150; v += 25) g += `<line x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}" class="gl"/>` + tx(L - 8, ys(v), String(v), 'cap', 'style="text-anchor:end"');
+    for (let v = 175; v <= 275; v += 25) g += tx(xs(v), H - B + 15, String(v), 'cap');
+    g += tx((L + W - R) / 2, H - 6, tt('Saponification value (mg KOH/g)', 'Sabunlaşma sayısı (mg KOH/g)'), 'cap') + `<text x="14" y="${(T + H - B) / 2}" class="cap" transform="rotate(-90 14 ${(T + H - B) / 2})">${tt('Iodine value (g I₂/100 g)', 'İyot sayısı (g I₂/100 g)')}</text>`;
+    const cols = ['#2f6fb0', '#a45b24', '#7c3aed', '#0b7a6b', '#c2410c', '#9c327c', '#51666a'];
+    Object.entries(OILS).forEach(([k, o], i) => {
+      const x0 = xs(o.sv[0]), x1 = xs(o.sv[1]), y0 = ys(o.iv[1]), y1 = ys(o.iv[0]);
+      g += `<rect x="${x0}" y="${y0}" width="${Math.max(3, x1 - x0)}" height="${Math.max(3, y1 - y0)}" fill="${cols[i]}" fill-opacity=".18" stroke="${cols[i]}" stroke-width="1.5"/>`;
+      const pos = { sunflower: [x0 - 4, y0 + 4, 'end'], soybean: [x1 + 4, y0 - 6, 'start'], rapeseed: [x0 - 4, (y0 + y1) / 2, 'end'], coconut: [x0 - 4, (y0 + y1) / 2, 'end'], palmkernel: [(x0 + x1) / 2, y0 - 9, 'middle'] }[k] || [x1 + 4, (y0 + y1) / 2, 'start'];
+      g += tx(pos[0], pos[1], k === 'rapeseed' ? tt('Canola', 'Kanola') : o[LANG], 'cap', `style="text-anchor:${pos[2]};fill:${cols[i]}"`);
+    });
+    if (point) { const x = xs(Math.min(274, Math.max(176, point.sv))), y = ys(Math.min(149, point.iv)); g += `<circle cx="${x}" cy="${y}" r="7" fill="#172f2d"/><circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#172f2d" stroke-width="1.5"/>`; }
+    return `<svg class="mol" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tt('Saponification and iodine values of oils', 'Yağların sabunlaşma ve iyot sayıları')}">${g}</svg>`;
+  }
+
+  function labHTML() {
+    const L = st.lab;
+    const f = (x, d = 2) => num(x, d);
+    const stepSV = `<p class="small"><b>${tt('1. Saponification value', '1. Sabunlaşma sayısı')}</b> — ${tt(`${f(L.W1, 4)} g of oil was refluxed with 25.00 mL of 0.5 M ethanolic KOH; the excess KOH was titrated with 0.5000 M HCl.`, `${f(L.W1, 4)} g yağ, 25,00 mL 0,5 M etanollü KOH ile geri soğutucu altında kaynatıldı; artan KOH 0,5000 M HCl ile titre edildi.`)}</p>
+      <div class="kv"><span>${tt('Blank (B)', 'Kör (B)')}</span><b>${f(L.B1)} mL</b></div><div class="kv"><span>${tt('Sample (S)', 'Örnek (S)')}</span><b>${f(L.S1)} mL</b></div>
+      <p class="small">${tt('SV = (B − S) × N × 56.1 / W', 'SS = (B − S) × N × 56,1 / W')}</p>`;
+    const stepIV = `<p class="small"><b>${tt('2. Iodine value (Wijs)', '2. İyot sayısı (Wijs)')}</b> — ${tt(`${f(L.W2, 4)} g of oil reacted with Wijs reagent (ICl); after adding KI, the liberated iodine was titrated with 0.1000 N Na₂S₂O₃.`, `${f(L.W2, 4)} g yağ Wijs reaktifiyle (ICl) tepkimeye girdi; KI eklendikten sonra açığa çıkan iyot 0,1000 N Na₂S₂O₃ ile titre edildi.`)}</p>
+      <div class="kv"><span>${tt('Blank (B)', 'Kör (B)')}</span><b>${f(L.B2)} mL</b></div><div class="kv"><span>${tt('Sample (S)', 'Örnek (S)')}</span><b>${f(L.S2)} mL</b></div>
+      <p class="small">${tt('IV = (B − S) × N × 12.69 / W', 'İS = (B − S) × N × 12,69 / W')}</p>`;
+    let body = stepSV;
+    if (L.step === 0) body += `<div class="toolbar tight"><label class="small">${tt('SV', 'SS')} <input type="number" id="labIn" step="0.1" style="width:110px"></label><button type="button" id="labCheck">${tt('Check', 'Kontrol et')}</button></div>`;
+    else body += `<p class="small ok">${tt('SV', 'SS')} = ${f(L.sv, 1)} mg KOH/g</p>` + stepIV;
+    if (L.step === 1) body += `<div class="toolbar tight"><label class="small">${tt('IV', 'İS')} <input type="number" id="labIn" step="0.1" style="width:110px"></label><button type="button" id="labCheck">${tt('Check', 'Kontrol et')}</button></div>`;
+    if (L.step >= 2) body += `<p class="small ok">${tt('IV', 'İS')} = ${f(L.iv, 1)} g I₂/100 g</p><p class="small"><b>${tt('3. Which oil is it?', '3. Bu hangi yağ?')}</b> ${tt('Compare both values with the ranges in the chart.', 'İki değeri grafikteki aralıklarla karşılaştırın.')}</p>
+      <div class="choices">${Object.keys(OILS).map(k => `<button type="button" data-oil="${k}" class="${L.step === 3 && k === L.oil ? 'right' : L.wrong.includes(k) ? 'wrong' : ''}" ${L.step === 3 || L.wrong.includes(k) ? 'disabled' : ''}>${OILS[k][LANG]}</button>`).join('')}</div>`;
+    body += `<p class="status small" role="status">${L.msg}</p><div class="toolbar tight"><button type="button" id="labNew">${tt('New sample', 'Yeni örnek')}</button></div>`;
+    return body;
+  }
+
+  function render() {
+    const fas = st.sn.map(fa), T = tag(fas);
+    const name = st.sn.map((k, i) => `${i + 1}-${lg(ACYL[k])}`).join('-') + (LANG === 'tr' ? '-gliserol' : '-glycerol');
+    const sh = st.sn.map(code).join('');
+    const chiral = st.sn[0] !== st.sn[2];
+    const sat = st.sn.filter(k => !fa(k).db.length || fa(k).db.every(d => d[1] === 't')).filter(k => fa(k).n >= 14).length;
+    const physical = sat >= 2 ? tt('likely a solid fat at room temperature', 'oda sıcaklığında büyük olasılıkla katı yağ') : sat === 0 ? tt('likely a liquid oil at room temperature', 'oda sıcaklığında büyük olasılıkla sıvı yağ') : tt('intermediate: may be soft or partly solid', 'ara durum: yumuşak ya da kısmen katı olabilir');
+    root().innerHTML = `
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><div><h2>${st.saponified ? tt('Saponification', 'Sabunlaşma') : tt('Build a triglyceride', 'Bir trigliserit kurun')}</h2>
+        <p class="small">${st.saponified ? tt('Hot NaOH hydrolyses the three ester bonds: TAG + 3 NaOH → glycerol + 3 RCOO⁻ Na⁺ (soap).', 'Sıcak NaOH üç ester bağını hidrolizler: TAG + 3 NaOH → gliserol + 3 RCOO⁻ Na⁺ (sabun).') : tt('Choose the fatty acid esterified at each position of glycerol (sn-1, sn-2, sn-3).', 'Gliserolün her konumuna (sn-1, sn-2, sn-3) esterleşecek yağ asidini seçin.')}</p></div></div>
+        ${st.saponified ? '' : `<div class="grid even" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${[0, 1, 2].map(i => `<label class="small">sn-${i + 1}<br><select data-sn="${i}" style="width:100%">${KEYS.map(k => `<option value="${k}" ${st.sn[i] === k ? 'selected' : ''}>${lg(commonOf(fa(k))[2]).replace(/ acid| asit/, '')} (${shorthand(fa(k)).split(' ')[0]})</option>`).join('')}</select></label>`).join('')}</div>
+        <div class="toolbar tight">${TAG_PRESETS.map((p, i) => `<button type="button" class="mini-btn" data-preset="${i}">${lg(p)}</button>`).join('')}</div>`}
+        <div class="mol-wrap fade-in scroll"><div style="min-width:520px">${tagSVG(st.sn, st.saponified)}</div></div>
+        <div class="toolbar"><button type="button" class="primary" id="tgSap">${st.saponified ? tt('Back to the triglyceride', 'Trigliseride dön') : tt('Saponify with NaOH', 'NaOH ile sabunlaştır')}</button></div>
+        ${st.saponified ? `<div class="note"><p>${tt('Each soap molecule has a charged carboxylate head and a long hydrocarbon tail. Above the critical micelle concentration they gather into micelles that hold grease inside (see Self-assembly).', 'Her sabun molekülünün yüklü bir karboksilat başı ve uzun bir hidrokarbon kuyruğu vardır. Kritik misel derişiminin üstünde, yağı içlerinde tutan misellere toplanırlar (bkz. Kendiliğinden düzenlenme).')}</p></div>` : ''}
+      </article>
+      <aside class="card">
+        <p class="small muted">${tt('This triglyceride', 'Bu trigliserit')} · ${sh}</p>
+        <p class="big-name" style="font-size:1.35rem;word-break:break-word">${name}</p>
+        <div class="kv"><span>${tt('Formula', 'Formül')}</span><b>C${sub(T.formula.C)}H${sub(T.formula.H)}O₆</b></div>
+        <div class="kv"><span>${tt('Molar mass', 'Mol kütlesi')}</span><b>${num(T.mw, 1)} g/mol</b></div>
+        <div class="kv"><span>${tt('C=C double bonds', 'C=C çift bağ')}</span><b>${T.dbs}</b></div>
+        <div class="kv"><span>${tt('Saponification value', 'Sabunlaşma sayısı')}</span><b>${num(T.sv, 1)} mg KOH/g</b></div>
+        <div class="kv"><span>${tt('Iodine value', 'İyot sayısı')}</span><b>${num(T.iv, 1)} g I₂/100 g</b></div>
+        <div class="kv"><span>${tt('Glycerol C2', 'Gliserol C2')}</span><b>${chiral ? tt('chiral (sn-1 ≠ sn-3)', 'kiral (sn-1 ≠ sn-3)') : tt('not chiral', 'kiral değil')}</b></div>
+        <p class="small">${physical}.</p>
+        <details><summary>${tt('How these numbers are calculated', 'Bu sayılar nasıl hesaplanır?')}</summary><p>${tt('Saponification value: mg of KOH needed to saponify 1 g of fat = 3 × 56.1 × 1000 / M. Short chains mean a smaller M and a larger value. Iodine value: g of I₂ added to 100 g of fat = 100 × (number of C=C) × 253.8 / M. More double bonds mean a larger value.', 'Sabunlaşma sayısı: 1 g yağı sabunlaştırmak için gereken mg KOH = 3 × 56,1 × 1000 / M. Kısa zincir daha küçük M ve daha büyük değer demektir. İyot sayısı: 100 g yağa katılan g I₂ = 100 × (C=C sayısı) × 253,8 / M. Daha çok çift bağ daha büyük değer demektir.')}</p></details>
+      </aside>
+      <article class="card">
+        <h3>${tt('Your triglyceride among real oils', 'Trigliseridiniz gerçek yağlar arasında')}</h3>
+        <p class="small">${tt('Boxes: Codex ranges for crude oils; dark dot: the triglyceride you built.', 'Kutular: ham yağlar için Codex aralıkları; koyu nokta: kurduğunuz trigliserit.')}</p>
+        <div class="mol-wrap">${oilChart({ sv: T.sv, iv: T.iv })}</div>
+        <p class="small muted">${tt('Data: Codex Standard for Named Vegetable Oils (CXS 210-1999), Table 2.', 'Veri: Codex Adlandırılmış Bitkisel Yağlar Standardı (CXS 210-1999), Tablo 2.')}</p>
+      </article>
+      <aside class="card"><h3>${tt('Lab: identify an oil', 'Laboratuvar: bir yağı tanımlayın')}</h3><div id="tgLab">${labHTML()}</div></aside>
+    </div>`;
+    const R = root();
+    $$('[data-sn]', R).forEach(s => s.onchange = () => { st.sn[+s.dataset.sn] = s.value; render(); $(`[data-sn="${s.dataset.sn}"]`, root()).focus(); });
+    $$('[data-preset]', R).forEach(b => b.onclick = () => { st.sn = TAG_PRESETS[+b.dataset.preset][2].slice(); render(); });
+    $('#tgSap').onclick = () => { st.saponified = !st.saponified; render(); $('#tgSap').focus(); };
+    bindLab();
+  }
+  function bindLab() {
+    const R = root(), L = st.lab;
+    const rerender = () => { $('#tgLab', R).innerHTML = labHTML(); bindLab(); };
+    if ($('#labCheck', R)) $('#labCheck', R).onclick = () => {
+      const v = parseFloat(String($('#labIn', R).value).replace(',', '.')), want = L.step === 0 ? L.sv : L.iv;
+      if (!(v > 0)) { L.msg = tt('Enter a number.', 'Bir sayı girin.'); rerender(); return; }
+      if (Math.abs(v - want) / want <= 0.02) { L.step++; L.msg = `<span class="ok">${tt('Correct.', 'Doğru.')}</span>`; }
+      else L.msg = `<span class="bad">${tt('Not quite.', 'Tam değil.')}</span> ${L.step === 0 ? tt('Use B − S in mL, N = 0.5 and W in grams.', 'B − S’yi mL, N = 0,5 ve W’yi gram olarak kullanın.') : tt('Use B − S in mL, N = 0.1 and W in grams.', 'B − S’yi mL, N = 0,1 ve W’yi gram olarak kullanın.')}`;
+      rerender(); const inp = $('#labIn', R); inp && inp.focus();
+    };
+    $$('[data-oil]', R).forEach(b => b.onclick = () => {
+      const k = b.dataset.oil, O = OILS[k];
+      const fits = L.sv >= O.sv[0] && L.sv <= O.sv[1] && L.iv >= O.iv[0] && L.iv <= O.iv[1];
+      if (fits || k === L.oil) {
+        const others = Object.keys(OILS).filter(o => o !== k && L.sv >= OILS[o].sv[0] && L.sv <= OILS[o].sv[1] && L.iv >= OILS[o].iv[0] && L.iv <= OILS[o].iv[1]);
+        L.oil = k; L.step = 3; L.msg = `<span class="ok">${tt('Correct!', 'Doğru!')}</span> ${tt(`It is ${OILS[k].en.toLowerCase()}: SV ${OILS[k].sv.join('–')}, IV ${OILS[k].iv.join('–')}.`, `Bu ${OILS[k].tr.toLocaleLowerCase('tr')}: SS ${OILS[k].sv.join('–')}, İS ${OILS[k].iv.join('–')}.`)}${others.length ? ' ' + tt(`These two values also fit ${others.map(o => OILS[o].en.toLowerCase()).join(', ')}: a fatty acid analysis (GC) would be needed to decide.`, `Bu iki değer ${others.map(o => OILS[o].tr.toLocaleLowerCase('tr')).join(', ')} için de uygun: ayırt etmek için yağ asidi analizi (GC) gerekir.`) : ''}`; }
+      else { L.wrong.push(k); L.msg = `<span class="bad">${tt('Not this one.', 'Bu değil.')}</span> ${tt('Which of your two values falls outside its range?', 'İki değerinizden hangisi onun aralığının dışında?')}`; }
+      rerender();
+    });
+    $('#labNew', R).onclick = () => { newLab(); rerender(); };
+  }
+  registerModule({ id: 'tag', render });
+})();
+
+// ---------- Module 3: Self-assembly ----------
+(() => {
+  const PRESETS = {
+    sds: { name: ['SDS (detergent)', 'SDS (deterjan)'], chains: 1, n: 12, db: 0, a0: 70, head: ['sulfate (–OSO₃⁻)', 'sülfat (–OSO₃⁻)'] },
+    lysopc: { name: ['Lyso-PC 16:0', 'Liso-PC 16:0'], chains: 1, n: 16, db: 0, a0: 65, head: ['phosphocholine', 'fosfokolin'] },
+    dppc: { name: ['DPPC (16:0/16:0 PC)', 'DPPC (16:0/16:0 PC)'], chains: 2, n: 16, db: 0, a0: 64, head: ['phosphocholine', 'fosfokolin'] },
+    dopc: { name: ['DOPC (18:1/18:1 PC)', 'DOPC (18:1/18:1 PC)'], chains: 2, n: 18, db: 1, a0: 72, head: ['phosphocholine', 'fosfokolin'] },
+    dope: { name: ['DOPE (18:1/18:1 PE)', 'DOPE (18:1/18:1 PE)'], chains: 2, n: 18, db: 1, a0: 45, head: ['phosphoethanolamine (small)', 'fosfoetanolamin (küçük)'] }
+  };
+  const SHAPES = {
+    sphere: [['Spherical micelle', 'Küresel misel'], ['Cone-shaped molecules: a big head over a thin tail. Heads cover the surface, tails fill a small core.', 'Koni biçimli moleküller: ince kuyruğun üstünde büyük bir baş. Başlar yüzeyi örter, kuyruklar küçük bir çekirdeği doldurur.']],
+    rod: [['Cylindrical (rod) micelle', 'Silindirik (çubuk) misel'], ['Truncated cones: they pack best on a cylinder surface.', 'Kesik koniler: en iyi bir silindir yüzeyinde paketlenirler.']],
+    bilayer: [['Bilayer / vesicle', 'Çift tabaka / vezikül'], ['Cylinder-shaped molecules pack in flat sheets. A sheet closes on itself into a vesicle so no tail edge meets water.', 'Silindir biçimli moleküller düz tabakalar oluşturur. Tabaka, hiçbir kuyruk kenarı suya değmesin diye kendi üstüne kapanıp vezikül olur.']],
+    inverted: [['Inverted phase (HII)', 'Ters faz (HII)'], ['Inverted cones: the small heads gather around thin water channels, tails point outwards.', 'Ters koniler: küçük başlar ince su kanallarının çevresinde toplanır, kuyruklar dışa bakar.']]
+  };
+  const st = { mol: { ...PRESETS.dppc }, preset: 'dppc', t: 1, raf: 0, parts: [], target: null, c: 4 };
+  const root = () => $('#assembly');
+
+  // Target positions {x, y, a} (a = direction head→tail, radians) for each aggregate
+  function layout(shape) {
+    const T = [], cx = 270, cy = 175;
+    if (shape === 'sphere') { const n = 22; for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; T.push({ x: cx + 78 * Math.cos(a), y: cy + 78 * Math.sin(a), a: a + Math.PI, L: 58 }); } }
+    if (shape === 'rod') {
+      for (let x = 150; x <= 390; x += 20) { T.push({ x, y: cy - 62, a: Math.PI / 2, L: 56 }); T.push({ x, y: cy + 62, a: -Math.PI / 2, L: 56 }); }
+      for (const [ex, angs] of [[150, [120, 150, 180, 210, 240]], [390, [-60, -30, 0, 30, 60]]]) for (const d of angs) {
+        const r = d * Math.PI / 180, x = ex + 62 * Math.cos(r), y = cy + 62 * Math.sin(r);
+        T.push({ x, y, a: Math.atan2(cy - y, ex - x), L: 56 });
+      }
+    }
+    if (shape === 'bilayer') {
+      const Ro = 150, Ri = 150 - 2 * 46 - 6;
+      for (let i = 0; i < 40; i++) { const a = i / 40 * 2 * Math.PI; T.push({ x: cx + Ro * Math.cos(a), y: cy + Ro * Math.sin(a), a: a + Math.PI, L: 46 }); }
+      for (let i = 0; i < 17; i++) { const a = i / 17 * 2 * Math.PI; T.push({ x: cx + Ri * Math.cos(a), y: cy + Ri * Math.sin(a), a, L: 46 }); }
+    }
+    if (shape === 'inverted') {
+      const cs = [[200, 120], [340, 120], [130, 240], [270, 240], [410, 240]];
+      for (const [x0, y0] of cs) for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * Math.PI; T.push({ x: x0 + 20 * Math.cos(a), y: y0 + 20 * Math.sin(a), a, L: 42 }); }
+    }
+    return T;
+  }
+  function scatter(n) { return Array.from({ length: n }, () => ({ x: 30 + Math.random() * 480, y: 30 + Math.random() * 290, a: Math.random() * 2 * Math.PI, L: 48, d: Math.random() * 0.35 })); }
+
+  function aggSVG() {
+    const p = packing(st.mol), T = st.target, S = st.parts;
+    const e = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+    const headR = 5 + Math.sqrt(st.mol.a0) * 0.55;
+    let water = '', g = '';
+    const cur = [];
+    if (p.shape === 'bilayer') water = `<circle cx="270" cy="175" r="44" fill="#d9ecf7" opacity="${e(st.t)}"/>` + tx(270, 175, tt('water', 'su'), 'cap', `opacity="${e(st.t)}"`);
+    if (p.shape === 'inverted') for (const [x0, y0] of [[200, 120], [340, 120], [130, 240], [270, 240], [410, 240]]) water += `<circle cx="${x0}" cy="${y0}" r="13" fill="#9fd0ec" opacity="${e(st.t)}"/>`;
+    T.forEach((t, i) => {
+      const s = S[i], k = e((st.t - s.d) / (1 - 0.35));
+      const x = s.x + (t.x - s.x) * k, y = s.y + (t.y - s.y) * k;
+      let da = t.a - s.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      const a = s.a + da * k, L = s.L + (t.L - s.L) * k;
+      cur.push({ x, y, a, L });
+      const ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux;
+      const tails = st.mol.chains === 2 ? [-3.2, 3.2] : [0];
+      for (const o of tails) {
+        const x0 = x + ux * headR * 0.8 + px * o, y0 = y + uy * headR * 0.8 + py * o;
+        if (st.mol.db) { const mx = x0 + ux * L * 0.5, my = y0 + uy * L * 0.5; const kx = mx + px * o * 1.6 + px * 3, ky = my + py * o * 1.6 + py * 3; g += `<polyline points="${x0.toFixed(1)},${y0.toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)} ${(kx + ux * L * 0.5).toFixed(1)},${(ky + uy * L * 0.5).toFixed(1)}" class="tail"/>`; }
+        else g += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${(x0 + ux * L).toFixed(1)}" y2="${(y0 + uy * L).toFixed(1)}" class="tail"/>`;
+      }
+      g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${headR.toFixed(1)}" class="head"/>`;
+    });
+    st.cur = cur;
+    return `<svg class="mol" viewBox="0 0 540 350" role="img" aria-label="${lg(SHAPES[p.shape][0])}"><rect x="0" y="0" width="540" height="350" fill="#eef7fb"/>${water}${g}</svg>`;
+  }
+  function shapeSVG(p) {
+    const wh = Math.sqrt(st.mol.a0) * 5.2, wt = Math.sqrt(p.v / p.l) * 5.2, L = 120;
+    const x = 70, y0 = 40;
+    return `<svg class="mol" viewBox="0 0 140 200" role="img" aria-label="${tt('Effective molecular shape', 'Etkin molekül şekli')}">
+      <polygon points="${x - wh / 2},${y0 + 14} ${x + wh / 2},${y0 + 14} ${x + wt / 2},${y0 + 14 + L} ${x - wt / 2},${y0 + 14 + L}" fill="#f3d9a6" stroke="#a45b24" stroke-width="1.5"/>
+      <ellipse cx="${x}" cy="${y0 + 8}" rx="${wh / 2}" ry="11" fill="#2f6fb0" opacity=".85"/>
+      ${tx(x, y0 + 14 + L + 16, 'P = ' + num(p.P, 2), 'g')}</svg>`;
+  }
+  function pBar(P) {
+    const W = 520, x = v => 10 + (W - 20) * Math.min(v, 1.6) / 1.6;
+    const zones = [[0, 1 / 3, '#2f6fb0', tt('sphere', 'küre')], [1 / 3, 0.5, '#7c3aed', tt('rod', 'çubuk')], [0.5, 1, '#0b7a6b', tt('bilayer', 'çift tabaka')], [1, 1.6, '#a45b24', tt('inverted', 'ters')]];
+    let g = zones.map(([a, b, c, l]) => `<rect x="${x(a)}" y="18" width="${x(b) - x(a)}" height="16" fill="${c}" opacity=".25"/>` + tx((x(a) + x(b)) / 2, 46, l, 'cap', `style="fill:${c}"`)).join('');
+    g += ['0', '⅓', '½', '1'].map((l, i) => tx(x([0, 1 / 3, 0.5, 1][i]), 9, l, 'cap')).join('');
+    g += `<polygon points="${x(P) - 7},12 ${x(P) + 7},12 ${x(P)},24" fill="#172f2d"/><line x1="${x(P)}" x2="${x(P)}" y1="18" y2="34" stroke="#172f2d" stroke-width="2.5"/>`;
+    return `<svg class="mol" viewBox="0 0 ${W} 54" role="img" aria-label="P ${num(P, 2)}">${g}</svg>`;
+  }
+  function cmcSVG() {
+    const W = 520, H = 226, L = 46, B = 40, T = 12, R = 12, max = 30;
+    const xs = c => L + (W - L - R) * c / max, ys = c => T + (H - T - B) * (1 - c / max);
+    let g = '';
+    for (let v = 0; v <= 30; v += 10) g += `<line x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}" class="gl"/>` + tx(L - 8, ys(v), String(v), 'cap', 'style="text-anchor:end"') + tx(xs(v), H - B + 14, String(v), 'cap');
+    g += tx((L + W - R) / 2, H - 4, tt('Total SDS (mM)', 'Toplam SDS (mM)'), 'cap');
+    g += `<polyline points="${xs(0)},${ys(0)} ${xs(SDS.cmc)},${ys(SDS.cmc)} ${xs(max)},${ys(SDS.cmc)}" fill="none" stroke="#2f6fb0" stroke-width="2.5"/>`;
+    g += `<polyline points="${xs(SDS.cmc)},${ys(0)} ${xs(max)},${ys(max - SDS.cmc)}" fill="none" stroke="#0b7a6b" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+    g += `<line x1="${xs(SDS.cmc)}" x2="${xs(SDS.cmc)}" y1="${T}" y2="${H - B}" class="gl hot"/>` + tx(xs(SDS.cmc) + 4, T + 10, 'CMC ' + num(SDS.cmc, 1) + ' mM', 'cap', 'style="text-anchor:start;fill:#a45b24"');
+    g += tx(W - R - 4, ys(SDS.cmc) - 10, tt('free molecules', 'serbest moleküller'), 'cap', 'style="text-anchor:end;fill:#2f6fb0"') + tx(W - R - 4, ys(max - SDS.cmc) + 14, tt('in micelles', 'misellerde'), 'cap', 'style="text-anchor:end;fill:#0b7a6b"');
+    g += `<line x1="${xs(st.c)}" x2="${xs(st.c)}" y1="${T}" y2="${H - B}" stroke="#172f2d" stroke-width="2"/>`;
+    return `<svg class="mol" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tt('Free and micellar SDS against total concentration', 'Toplam derişime karşı serbest ve misel içindeki SDS')}">${g}</svg>`;
+  }
+
+  function animate(fromScatter = true) {
+    cancelAnimationFrame(st.raf);
+    const p = packing(st.mol);
+    st.target = layout(p.shape);
+    if (fromScatter || !st.cur || st.cur.length !== st.target.length) st.parts = scatter(st.target.length);
+    else st.parts = st.cur.map(c => ({ ...c, d: Math.random() * 0.2 }));
+    if (reduceMotion()) { st.t = 1.35; paint(); return; }
+    st.t = 0; let last = 0;
+    const step = now => { if (!last) last = now; st.t += (now - last) / 2200; last = now; paint(); if (st.t < 1.35) st.raf = requestAnimationFrame(step); };
+    st.raf = requestAnimationFrame(step);
+  }
+  function paint() { const el = $('#asDraw'); if (el) el.innerHTML = aggSVG(); }
+
+  function infoHTML() {
+    const m = st.mol, p = packing(m), [shapeName, shapeText] = SHAPES[p.shape];
+    return `<p class="small muted">${lg(m.name || ['Custom molecule', 'Özel molekül'])}</p>
+        <p class="big-name">${lg(shapeName)}</p>
+        <div style="display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center"><div class="mol-wrap">${shapeSVG(p)}</div><p class="small" style="margin:0">${lg(shapeText)}</p></div>
+        <div class="mol-wrap" style="margin-top:10px">${pBar(p.P)}</div>
+        ${st.preset === 'dope' ? `<div class="note"><p>${tt('Measured: DOPE forms bilayers only below about 10 °C and switches to the inverted hexagonal phase above it (Avanti table, Th). In cell membranes it lives mixed with PC.', 'Ölçülen: DOPE yalnızca yaklaşık 10 °C’nin altında çift tabaka oluşturur, üstünde ters heksagonal faza geçer (Avanti tablosu, Th). Hücre membranlarında PC ile karışık bulunur.')}</p></div>` : ''}`;
+  }
+  function kvHTML() {
+    const p = packing(st.mol);
+    return `<div class="kv"><span>${tt('Tail volume v', 'Kuyruk hacmi v')}</span><b>${num(p.v, 0)} Å³</b></div>
+        <div class="kv"><span>${tt('Tail length l', 'Kuyruk uzunluğu l')}</span><b>${num(p.l, 1)} Å</b></div>`;
+  }
+  function update() {
+    const R = root(), m = st.mol;
+    $('#asInfo', R).innerHTML = infoHTML(); $('#asKv', R).innerHTML = kvHTML();
+    for (const [id, key] of [['asChains', 'chains'], ['asN', 'n'], ['asDb', 'db'], ['asA0', 'a0']]) { $('#' + id, R).value = m[key]; $('#' + id + 'Out', R).textContent = m[key]; }
+    $$('[data-pre]', R).forEach(b => b.setAttribute('aria-pressed', b.dataset.pre === st.preset));
+  }
+  function render() {
+    const m = st.mol;
+    const free = Math.min(st.c, SDS.cmc), mic = Math.max(0, st.c - SDS.cmc);
+    root().innerHTML = `
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><div><h2>${tt('Shape decides the structure', 'Yapıyı şekil belirler')}</h2>
+        <p class="small">${tt('In water, the hydrocarbon tails hide from water and the heads stay in contact with it. Which structure forms depends on the shape of the molecule, summarised by the packing parameter P = v / (a₀ · l).', 'Suda hidrokarbon kuyruklar sudan kaçar, başlar suyla temasta kalır. Hangi yapının oluşacağı molekülün şekline bağlıdır; bunu paketlenme parametresi P = v / (a₀ · l) özetler.')}</p></div></div>
+        <div class="toolbar tight" role="group" aria-label="${tt('Molecule', 'Molekül')}">${Object.keys(PRESETS).map(k => `<button type="button" class="mini-btn" data-pre="${k}" aria-pressed="${st.preset === k}">${lg(PRESETS[k].name)}</button>`).join('')}<button type="button" class="mini-btn" data-pre="custom" aria-pressed="${st.preset === 'custom'}">${tt('Custom', 'Özel')}</button></div>
+        <div class="mol-wrap" id="asDraw"></div>
+        <div class="toolbar"><button type="button" class="primary" id="asGo">${tt('Disperse and assemble again', 'Dağıt ve yeniden düzenle')}</button></div>
+        <div class="legend"><span><i style="background:#2f6fb0;border-radius:50%"></i>${tt('polar head', 'polar baş')}</span><span><i style="background:#a45b24;height:3px"></i>${tt('hydrocarbon tail', 'hidrokarbon kuyruk')}</span><span><i style="background:#9fd0ec"></i>${tt('water', 'su')}</span></div>
+      </article>
+      <aside class="card">
+        <div id="asInfo">${infoHTML()}</div>
+        ${sliderRow('asChains', tt('Tails', 'Kuyruk sayısı'), 1, 2, 1, m.chains, m.chains)}
+        ${sliderRow('asN', tt('Carbons per tail', 'Kuyruk başına karbon'), 8, 22, 2, m.n, m.n)}
+        ${sliderRow('asDb', tt('cis double bonds per tail', 'Kuyruk başına cis çift bağ'), 0, 2, 1, m.db, m.db)}
+        ${sliderRow('asA0', tt('Head-group area a₀ (Å²)', 'Baş grubu alanı a₀ (Å²)'), 30, 100, 1, m.a0, m.a0)}
+        <div id="asKv">${kvHTML()}</div>
+        <details><summary>${tt('Model', 'Model')}</summary><p>${tt('P = v/(a₀·l) after Israelachvili, Mitchell and Ninham (1976). Tail volume and length use Tanford’s formulas (v = 27.4 + 26.9·m Å³, l = 1.5 + 1.265·m Å, m = tail carbons). Each cis double bond shortens l by 15 %, and the head-group areas of the presets are approximate values chosen to match the observed structures. Treat P as a guide, not an exact prediction.', 'P = v/(a₀·l), Israelachvili, Mitchell ve Ninham’a (1976) göre. Kuyruk hacmi ve uzunluğu Tanford formülleriyle hesaplanır (v = 27,4 + 26,9·m Å³, l = 1,5 + 1,265·m Å, m = kuyruk karbonları). Her cis çift bağ l’yi %15 kısaltır; hazır moleküllerin baş grubu alanları gözlenen yapılara uyacak şekilde seçilmiş yaklaşık değerlerdir. P’yi kesin tahmin değil, yol gösterici olarak kullanın.')}</p></details>
+      </aside>
+      <article class="card full">
+        <h3>${tt('Critical micelle concentration (SDS)', 'Kritik misel derişimi (SDS)')}</h3>
+        <p class="small">${tt('Below the CMC, detergent molecules stay single. Above it, every extra molecule goes into micelles, so the concentration of free molecules stops rising. Detergents dissolve membranes and grease only above their CMC.', 'CMC’nin altında deterjan molekülleri tek başına kalır. Üstünde her ek molekül misellere girer; serbest molekül derişimi artık yükselmez. Deterjanlar membranları ve yağı ancak CMC’nin üstünde çözer.')}</p>
+        <div class="grid even" style="gap:14px;align-items:center">
+          <div class="mol-wrap" id="asCmc">${cmcSVG()}</div>
+          <div>${sliderRow('asC', tt('Total SDS', 'Toplam SDS'), 0, 30, 0.5, st.c, num(st.c, 1) + ' mM')}
+            <div class="metrics"><div class="metric">${tt('Free', 'Serbest')}<strong id="asFree">${num(free, 1)} mM</strong></div><div class="metric">${tt('In micelles', 'Misellerde')}<strong id="asMic">${num(mic, 1)} mM</strong></div><div class="metric">${tt('Micelles', 'Misel')}<strong id="asNm">${num(mic / SDS.nagg * 1000, 0)} µM</strong></div></div>
+            <p class="small">${tt(`SDS in water at 25 °C: CMC ${num(SDS.cmc, 1)} mM; about ${SDS.nagg} molecules per micelle.`, `25 °C’de suda SDS: CMC ${num(SDS.cmc, 1)} mM; misel başına yaklaşık ${SDS.nagg} molekül.`)}</p>
+            <div class="note"><p>${tt('<b>Bile salts</b> are flat steroids with one polar face, not cones. Above their CMC they form small mixed micelles with fatty acids and monoacylglycerols, which carry digested fat to the intestinal wall.', '<b>Safra tuzları</b> koni değil, bir yüzü polar olan yassı steroidlerdir. CMC’lerinin üstünde yağ asitleri ve monoaçilgliserollerle küçük karışık miseller oluştururlar; bunlar sindirilmiş yağı bağırsak duvarına taşır.')}</p></div></div>
+        </div>
+      </article>
+    </div>`;
+    const R = root();
+    $$('[data-pre]', R).forEach(b => b.onclick = () => { const k = b.dataset.pre; st.preset = k; if (k !== 'custom') st.mol = { ...PRESETS[k] }; else st.mol = { ...st.mol, name: null }; update(); animate(false); });
+    const bind = (id, key) => { const el = $('#' + id, R); el.oninput = () => { st.mol = { ...st.mol, [key]: +el.value, name: null }; st.preset = 'custom'; update(); animate(false); }; };
+    bind('asChains', 'chains'); bind('asN', 'n'); bind('asDb', 'db'); bind('asA0', 'a0');
+    $('#asC', R).oninput = e => {
+      st.c = +e.target.value; const fr = Math.min(st.c, SDS.cmc), mi = Math.max(0, st.c - SDS.cmc);
+      $('#asCOut', R).textContent = num(st.c, 1) + ' mM'; $('#asFree', R).textContent = num(fr, 1) + ' mM'; $('#asMic', R).textContent = num(mi, 1) + ' mM'; $('#asNm', R).textContent = num(mi / SDS.nagg * 1000, 0) + ' µM'; $('#asCmc', R).innerHTML = cmcSVG();
+    };
+    $('#asGo', R).onclick = () => animate();
+    if (!st.target) animate(); else paint();
+  }
+  registerModule({ id: 'assembly', render, onShow: () => animate(), onHide: () => cancelAnimationFrame(st.raf) });
+})();
+
+// ---------- Module 4: Membranes and fluidity ----------
+(() => {
+  const N = 22;
+  const st = { lipid: 'DPPC', T: 25, chol: 0, raf: 0, t: 0, seed: Array.from({ length: 2 * N }, () => ({ ph: Math.random() * 6.3, r: Math.random(), cr: Math.random() })) };
+  const root = () => $('#membrane');
+
+  function bilayerSVG() {
+    const L = PCS[st.lipid], s = membraneState(L.tm, st.T, st.chol);
+    const W = 600, H = 300, mid = 150;
+    const nChol = Math.round(N * st.chol / 100);
+    let g = '';
+    for (let leaf = 0; leaf < 2; leaf++) {
+      const dir = leaf ? -1 : 1;
+      // cholesterol slots: those with the smallest cr values
+      const order = st.seed.slice(leaf * N, leaf * N + N).map((o, i) => [o.cr, i]).sort((a, b) => a[0] - b[0]).slice(0, nChol).map(x => x[1]);
+      const chol = new Set(order);
+      for (let i = 0; i < N; i++) {
+        const sd = st.seed[leaf * N + i];
+        // domains: lipids on the left melt last when the membrane is part-fluid
+        const fluid = (i + sd.r * 3) / (N + 3) > 1 - s.f;
+        const lo = Math.min(st.chol / 40, 1);
+        const amp = (fluid ? 6.5 : 0) * (1 - 0.65 * lo);
+        const len = (fluid ? 58 : 84) + (fluid ? 22 : 0) * lo * 0.7;
+        const drift = fluid && !reduceMotion() ? 5 * Math.sin(st.t * 0.6 + sd.ph) * (1 - lo) : 0;
+        const x = 22 + i * 26 + drift, yh = mid - dir * (len + 12);
+        if (chol.has(i)) {
+          const y0 = mid - dir * 74, y1 = mid - dir * 22;
+          g += `<rect x="${x - 5}" y="${Math.min(y0, y1)}" width="10" height="${Math.abs(y1 - y0)}" rx="3" class="chol"/><line x1="${x}" y1="${y1}" x2="${x + 3}" y2="${mid - dir * 6}" class="tail thin"/><circle cx="${x}" cy="${y0 - dir * 5}" r="4" class="oh"/>`;
+          continue;
+        }
+        const tilt = fluid ? 0 : 0.18;
+        for (const [o, k] of [[-4, 0], [4, 1]]) {
+          const kinked = L.kinks && (L.kinks >= 2 || k === 1) ? 1 : 0;
+          const pts = [];
+          for (let j = 0; j <= 7; j++) {
+            const yy = yh + dir * (12 + j * len / 7);
+            let xx = x + o + tilt * j * len / 7 * (leaf ? -1 : 1);
+            xx += amp * Math.sin(sd.ph * (k + 1) + j * 1.25 + st.t * (fluid ? 2.4 : 0.5));
+            if (kinked && j >= 4) xx += (L.kinks >= 4 ? 6 : 8) * (o < 0 ? -1 : 1);
+            if (L.kinks >= 4 && j >= 6) xx -= 10 * (o < 0 ? -1 : 1);
+            pts.push(xx.toFixed(1) + ',' + yy.toFixed(1));
+          }
+          g += `<polyline points="${pts.join(' ')}" class="tail${fluid ? ' fl' : ''}"/>`;
+        }
+        g += `<circle cx="${x}" cy="${yh}" r="8.5" class="head${fluid ? ' fl' : ''}"/>`;
+      }
+    }
+    return `<svg class="mol" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tt('Bilayer cross-section', 'Çift tabaka kesiti')}"><rect width="${W}" height="${H}" fill="#eef7fb"/><rect x="0" y="${mid - 96}" width="${W}" height="192" fill="#fbf6ea"/>${g}</svg>`;
+  }
+
+  function dscSVG() {
+    const L = PCS[st.lipid];
+    const W = 560, H = 226, Lm = 40, B = 40, T = 12, R = 12;
+    const xs = t => Lm + (W - Lm - R) * (t + 40) / 120, peak = membraneState(0, 0, 0).cp;
+    const ys = c => T + (H - T - B) * (1 - Math.min(c / peak, 1));
+    let g = '';
+    for (let t = -40; t <= 80; t += 20) g += `<line x1="${xs(t)}" x2="${xs(t)}" y1="${T}" y2="${H - B}" class="gl"/>` + tx(xs(t), H - B + 14, String(t), 'cap');
+    g += tx((Lm + W - R) / 2, H - 4, tt('Temperature (°C)', 'Sıcaklık (°C)'), 'cap') + `<text x="14" y="${(T + H - B) / 2}" class="cap" transform="rotate(-90 14 ${(T + H - B) / 2})">${tt('Heat capacity', 'Isı kapasitesi')}</text>`;
+    let d = '';
+    for (let t = -40; t <= 80; t += 0.25) d += (d ? 'L' : 'M') + xs(t).toFixed(1) + ',' + ys(membraneState(L.tm, t, st.chol).cp).toFixed(1);
+    g += `<path d="${d}" fill="none" stroke="#c2410c" stroke-width="2.4"/>`;
+    g += `<line x1="${xs(st.T)}" x2="${xs(st.T)}" y1="${T}" y2="${H - B}" stroke="#172f2d" stroke-width="2"/>` + tx(xs(st.T) + 4, T + 8, deg(st.T), 'cap', 'style="text-anchor:start"');
+    if (L.tm >= -40) g += tx(xs(L.tm), H - B - 8, 'Tm', 'cap', 'style="fill:#c2410c"');
+    return `<svg class="mol" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tt('Simulated DSC curve', 'Benzetimli DSC eğrisi')}">${g}</svg>`;
+  }
+
+  function stateText() {
+    const L = PCS[st.lipid], s = membraneState(L.tm, st.T, st.chol);
+    let name, text;
+    if (st.chol >= 30) { name = tt('Liquid-ordered (Lo)', 'Sıvı-düzenli (Lo)'); text = tt('With this much cholesterol there is no sharp melting: chains are fairly ordered, yet the lipids still diffuse sideways.', 'Bu kadar kolesterolle keskin bir erime olmaz: zincirler oldukça düzenlidir ama lipitler yine de yanlara doğru hareket eder.'); }
+    else if (s.f < 0.1) { name = tt('Gel (Lβ′)', 'Jel (Lβ′)'); text = tt('Tails are stretched out straight and packed tightly; the lipids hardly move.', 'Kuyruklar dümdüz uzanmış ve sıkı paketlenmiş; lipitler neredeyse hareket etmez.'); }
+    else if (s.f > 0.9) { name = tt('Fluid (Lα)', 'Akışkan (Lα)'); text = tt('Tails are disordered and wriggle; the membrane is thinner and lipids diffuse quickly in the plane.', 'Kuyruklar düzensiz ve kıvrılıyor; membran incelir, lipitler düzlemde hızla yayılır.'); }
+    else { name = tt('Gel and fluid together', 'Jel ve akışkan bir arada'); text = tt('Right at the transition, gel and fluid domains coexist.', 'Tam geçiş sıcaklığında jel ve akışkan bölgeler bir arada bulunur.'); }
+    return { name, text, s };
+  }
+
+  function paint() {
+    const el = $('#mbDraw'); if (!el) return;
+    el.innerHTML = bilayerSVG();
+  }
+  function loop() {
+    cancelAnimationFrame(st.raf);
+    if (reduceMotion()) { paint(); return; }
+    let last = 0;
+    const step = now => { if (!last) last = now; st.t += (now - last) / 1000; last = now; paint(); st.raf = requestAnimationFrame(step); };
+    st.raf = requestAnimationFrame(step);
+  }
+
+  function infoHTML() {
+    const L = PCS[st.lipid], { name, text, s } = stateText();
+    return `<p class="small muted">${st.lipid} · ${L.chains} · Tm ${deg(L.tm)}</p>
+        <p class="big-name">${name}</p><p class="small">${text}</p>
+        <div class="metrics"><div class="metric">${tt('Fluid fraction', 'Akışkan oran')}<strong>${num(s.f * 100, 0)}%</strong></div><div class="metric">${tt('Chain order S', 'Zincir düzeni S')}<strong>${num(s.S, 2)}</strong></div><div class="metric">${tt('ΔT to Tm', 'Tm’ye uzaklık')}<strong>${(st.T - L.tm > 0 ? '+' : st.T - L.tm < 0 ? '−' : '') + Math.abs(st.T - L.tm)} °C</strong></div></div>`;
+  }
+  function tableHTML() {
+    return `<h3>${tt('All eight lipids at', 'Sekiz lipit,')} ${deg(st.T)}</h3>
+        <table class="nb"><thead><tr><th>${tt('Lipid', 'Lipit')}</th><th>${tt('Chains', 'Zincirler')}</th><th>Tm</th><th>${tt('State', 'Durum')}</th></tr></thead><tbody>
+        ${Object.entries(PCS).map(([k, v]) => `<tr${k === st.lipid ? ' style="font-weight:700"' : ''}><td>${k}</td><td>${v.chains}</td><td>${deg(v.tm)}</td><td>${st.T > v.tm + 1 ? tt('fluid', 'akışkan') : st.T < v.tm - 1 ? tt('gel', 'jel') : tt('melting', 'eriyor')}</td></tr>`).join('')}</tbody></table>`;
+  }
+  function update() {
+    const R = root();
+    $('#mbInfo', R).innerHTML = infoHTML(); $('#mbTable', R).innerHTML = tableHTML(); $('#mbDsc', R).innerHTML = dscSVG();
+    $('#mbTOut', R).textContent = deg(st.T); $('#mbCOut', R).textContent = st.chol + ' mol%';
+    $$('[data-lip]', R).forEach(b => b.setAttribute('aria-pressed', b.dataset.lip === st.lipid));
+    paint();
+  }
+  function render() {
+    root().innerHTML = `
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><div><h2>${tt('Melt a membrane', 'Bir membranı eritin')}</h2>
+        <p class="small">${tt('A cross-section of a phosphatidylcholine bilayer. Change the lipid, the temperature and the cholesterol content.', 'Bir fosfatidilkolin çift tabakasının kesiti. Lipiti, sıcaklığı ve kolesterol oranını değiştirin.')}</p></div></div>
+        <div class="toolbar tight" role="group" aria-label="${tt('Lipid', 'Lipit')}">${Object.keys(PCS).map(k => `<button type="button" class="mini-btn" data-lip="${k}" aria-pressed="${st.lipid === k}">${k}</button>`).join('')}</div>
+        ${sliderRow('mbT', tt('Temperature', 'Sıcaklık'), -40, 80, 1, st.T, deg(st.T))}
+        ${sliderRow('mbC', tt('Cholesterol', 'Kolesterol'), 0, 50, 5, st.chol, st.chol + ' mol%')}
+        <div class="mol-wrap" id="mbDraw"></div>
+        <div class="legend"><span><i style="background:#2f6fb0;border-radius:50%"></i>${tt('PC head (gel)', 'PC başı (jel)')}</span><span><i style="background:#0b7a6b;border-radius:50%"></i>${tt('PC head (fluid)', 'PC başı (akışkan)')}</span><span><i style="background:#c9a44c"></i>${tt('cholesterol', 'kolesterol')}</span></div>
+      </article>
+      <aside class="card">
+        <div id="mbInfo">${infoHTML()}</div>
+        <div class="prompt"><p><b>${tt('Try it', 'Deneyin')}</b></p><p>${tt('1. DPPC: find the temperature where half of the lipids are fluid. · 2. At 37 °C, which of the eight lipids are fluid? · 3. DPPC with 0, 20 and 40 % cholesterol: what happens to the DSC peak? · 4. Bacteria grown in the cold make more unsaturated chains. Compare DSPC and DOPC at 10 °C.', '1. DPPC: lipitlerin yarısının akışkan olduğu sıcaklığı bulun. · 2. 37 °C’de sekiz lipitten hangileri akışkan? · 3. %0, %20 ve %40 kolesterollü DPPC: DSC tepesine ne oluyor? · 4. Soğukta üreyen bakteriler daha çok doymamış zincir yapar. 10 °C’de DSPC ile DOPC’yi karşılaştırın.')}</p></div>
+      </aside>
+      <article class="card">
+        <h3>${tt('Differential scanning calorimetry', 'Diferansiyel taramalı kalorimetri')}</h3>
+        <p class="small">${tt('As a sample is heated, melting the chains absorbs heat, giving a peak at Tm. Cholesterol broadens the peak and makes it smaller until it disappears.', 'Örnek ısıtılırken zincirlerin erimesi ısı soğurur ve Tm’de bir tepe verir. Kolesterol tepeyi genişletip küçültür, sonunda tepe kaybolur.')}</p>
+        <div class="mol-wrap" id="mbDsc">${dscSVG()}</div>
+      </article>
+      <aside class="card">
+        <div id="mbTable">${tableHTML()}</div>
+        <details><summary>${tt('Data and model', 'Veri ve model')}</summary><p>${tt('Tm values: Avanti Polar Lipids table of phase transition temperatures (from Silvius 1982 and the NIST LIPIDAT database). The bilayer picture, the curve shape, the order parameter and the effect of cholesterol come from a simple illustrative two-state model, not from measurements; the state column ignores cholesterol.', 'Tm değerleri: Avanti Polar Lipids faz geçiş sıcaklıkları tablosu (Silvius 1982 ve NIST LIPIDAT veritabanından). Çift tabaka resmi, eğrinin şekli, düzen parametresi ve kolesterolün etkisi ölçümlerden değil, basit ve temsilî bir iki durumlu modelden gelir; durum sütunu kolesterolü hesaba katmaz.')}</p></details>
+      </aside>
+    </div>`;
+    const R = root();
+    $$('[data-lip]', R).forEach(b => b.onclick = () => { st.lipid = b.dataset.lip; update(); });
+    for (const [id, key] of [['mbT', 'T'], ['mbC', 'chol']]) $('#' + id, R).oninput = e => { st[key] = +e.target.value; update(); };
+    paint();
+    if (!root().hidden) loop();
+  }
+  registerModule({ id: 'membrane', render, onShow: loop, onHide: () => cancelAnimationFrame(st.raf) });
+})();
+
+// ---------- Start ----------
+$$('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+renderShell();
+for (const m of MODULES) m.render();
+showTab('fatty');
+
+</script>
+</html>
